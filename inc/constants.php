@@ -15,4 +15,4 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-const BIBLYS_VERSION = "3.18.6";
+const BIBLYS_VERSION = "3.19.0-dev";

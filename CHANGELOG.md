@@ -1,5 +1,7 @@
 # Historique des modifications
 
+## 3.19.0 (DEV)
+
 ## 3.18.6 (4 décembre 2026)
 
 ### Corrections
