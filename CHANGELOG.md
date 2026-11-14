@@ -12,8 +12,12 @@
 
 ### Corrections
 
-- L'import d'un livre depuis Noosfere ne crée plus de cycle en double lorsque
-  le nom de la série diffère légèrement d'un cycle existant (espaces en trop).
+- Quand l'envoi du mail de confirmation de paiement échoue (service d'envoi
+  d'e-mails momentanément injoignable), la commande est tout de même marquée
+  comme payée au lieu de rester impayée avec une erreur renvoyée à PayPlug.
+- Une notification de paiement PayPlug rejouée n'ajoute plus plusieurs fois le
+  même montant à la commande, et reprend le marquage comme payée d'une commande
+  restée impayée après une première notification en échec.
 
 ## 3.18.6 (4 décembre 2026)
 
