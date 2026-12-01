@@ -272,16 +272,16 @@
         },
         {
             "name": "biblys/isbn",
-            "version": "3.2.90",
+            "version": "3.2.91",
             "source": {
                 "type": "git",
                 "url": "https://github.com/biblys/isbn.git",
-                "reference": "bea1dc0f927b596c5f83d30cc6d3b55d49c34403"
+                "reference": "0e7d1e6882b6da9e086050ac68dabeb55d8cbca2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/biblys/isbn/zipball/bea1dc0f927b596c5f83d30cc6d3b55d49c34403",
-                "reference": "bea1dc0f927b596c5f83d30cc6d3b55d49c34403",
+                "url": "https://api.github.com/repos/biblys/isbn/zipball/0e7d1e6882b6da9e086050ac68dabeb55d8cbca2",
+                "reference": "0e7d1e6882b6da9e086050ac68dabeb55d8cbca2",
                 "shasum": ""
             },
             "require": {
@@ -319,7 +319,7 @@
             ],
             "support": {
                 "issues": "https://github.com/biblys/isbn/issues",
-                "source": "https://github.com/biblys/isbn/tree/3.2.90"
+                "source": "https://github.com/biblys/isbn/tree/3.2.91"
             },
             "funding": [
                 {
@@ -328,7 +328,7 @@
                 }
             ],
             "time": "2022-11-26T00:00:00+00:00",
-            "published-time": "2026-11-27T12:54:04+00:00"
+            "published-time": "2026-12-01T17:19:07+00:00"
         },
         {
             "name": "brick/math",
