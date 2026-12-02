@@ -774,16 +774,16 @@
         },
         {
             "name": "facile-it/php-openid-client",
-            "version": "1.1.0",
+            "version": "1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/facile-it/php-openid-client.git",
-                "reference": "6d34fa77631a244b897b5d5b55ec91afb6784ad3"
+                "reference": "ce390b28ba8f4a7210c61faba907cf797665cdfc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/facile-it/php-openid-client/zipball/6d34fa77631a244b897b5d5b55ec91afb6784ad3",
-                "reference": "6d34fa77631a244b897b5d5b55ec91afb6784ad3",
+                "url": "https://api.github.com/repos/facile-it/php-openid-client/zipball/ce390b28ba8f4a7210c61faba907cf797665cdfc",
+                "reference": "ce390b28ba8f4a7210c61faba907cf797665cdfc",
                 "shasum": ""
             },
             "require": {
@@ -863,10 +863,10 @@
             ],
             "support": {
                 "issues": "https://github.com/facile-it/php-openid-client/issues",
-                "source": "https://github.com/facile-it/php-openid-client/tree/1.1.0"
+                "source": "https://github.com/facile-it/php-openid-client/tree/1.1.1"
             },
-            "time": "2026-11-30T23:10:58+00:00",
-            "published-time": "2026-11-30T23:11:15+00:00"
+            "time": "2026-12-02T10:13:39+00:00",
+            "published-time": "2026-12-02T10:14:09+00:00"
         },
         {
             "name": "fakerphp/faker",
