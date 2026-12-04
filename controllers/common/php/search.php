@@ -46,7 +46,6 @@ return function (
     }
 
     $terms = null;
-    $sql = [];
     $_REQ = null;
     $filters = null;
 
@@ -78,56 +77,46 @@ return function (
             if (str_contains($q, 'titre:')) // Recherche par titre
             {
                 $title = str_replace("titre:", "", $q);
-                $sql[] = "`article_title` LIKE '%" . $title . "%'";
                 $filters .= ' du titre ' . $title;
             } elseif (str_contains($q, 'auteur:')) // Recherche par auteur
             {
                 $author = str_replace("auteur:", "", $q);
-                $sql[] = "`article_authors` LIKE '%" . $author . "%'";
                 $filters .= ' de l\'auteur ' . $author;
             } elseif (str_contains($q, 'collection:')) // Recherche par collection
             {
                 $collection = str_replace("collection:", "", $q);
-                $sql[] = "`article_collection` LIKE '%" . $collection . "%'";
                 $filters .= ' de la collection ' . $collection;
 
             } elseif (strstr($q, 'editeur:') || strstr($q, 'éditeur:')) // Recherche par editeur
             {
                 $editeur = str_replace(array("editeur:", "éditeur:"), "", $q);
-                $sql[] = "`article_publisher` LIKE '%" . $editeur . "%'";
                 $filters .= ' de l\'éditeur ' . $editeur;
 
             } elseif (str_contains($q, 'date:')) // Ajoute au stock le
             {
 
                 $date = str_replace("date:", "", $q);
-                $sql[] = "`stock_purchase_date` LIKE '" . $date . "%' ";
                 $filters .= ' ajoutés le ' . _formatDate($date);
 
             } elseif (str_contains($q, 'date<')) // Ajoute au stock avant le
             {
 
                 $date = str_replace("date<", "", $q);
-                $sql[] = "`stock_purchase_date` < '" . $date . " 00:00:00' ";
                 $filters .= ' ajoutés avant le ' . _formatDate($date);
             } elseif (str_contains($q, 'date>')) // Ajoute au stock avant le
             {
 
                 $date = str_replace("date>", "", $q);
-                $sql[] = "`stock_purchase_date` > '" . $date . " 00:00:00' ";
                 $filters .= ' ajoutés après le ' . _formatDate($date);
             } elseif (strstr($q, 'etat:') || strstr($q, 'état:')) {
 
                 $q = str_replace(array("etat:", "état:"), '', $q);
                 $sel_etat = $q;
                 if ($q == "neuf") {
-                    $sql[] = "`stock_condition` = 'Neuf'";
                     $filters .= ' neufs';
                 } elseif ($q == "occasion") {
-                    $sql[] = "`stock_condition` != 'Neuf'";
                     $filters .= ' d\'occasion';
                 } elseif ($q == "indisp") {
-                    $sql[] = "`stock_id` IS NULL";
                     $filters .= ' pas en stock';
                 }
 
@@ -165,19 +154,12 @@ return function (
                         $type_id = 0;
                 }
 
-                $sql[] = "`type_id` = " . $type_id;
                 $filters .= ' de type ' . $type;
 
             } elseif (!empty($q)) {
                 if (isset($terms)) $terms .= ' ';
                 $terms .= $q;
-                $sql[] .= "`article_keywords` LIKE '%" . addslashes($q) . "%'";
             }
-        }
-
-        foreach ($sql as $s) {
-            if (isset($_REQ)) $_REQ .= ' AND ';
-            $_REQ .= $s;
         }
 
         if (!isset($type)) $type = 'Livres';

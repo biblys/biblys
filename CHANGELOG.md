@@ -44,6 +44,10 @@
   la connexion par e-mail est présentée en premier, et Axys est expliqué dans
   une section séparée, avec un lien « Qu'est-ce que Axys ? ».
 
+### Corrections
+
+- La recherche et les filtres des listes de livres traitent désormais correctement les apostrophes et les autres caractères spéciaux.
+
 ### Maintenance
 
 - L'intégration continue teste désormais les versions des dépendances

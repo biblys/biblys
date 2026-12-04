@@ -82,6 +82,7 @@ if ($listOrderBy != null && !in_array($listOrderBy, [
 }
 
 // Requête de recherche
+$searchParams = [];
 if (!empty($searchQuery)) {
     $queries = explode(" ", $searchQuery);
 
@@ -91,31 +92,38 @@ if (!empty($searchQuery)) {
 
         if (str_contains($q, 'titre:')) { // Recherche par titre
             $title = str_replace("titre:", "", $q);
-            $sql[] = "`article_title` LIKE '%".$title."%'";
+            $sql[] = "`article_title` LIKE ?";
+            $searchParams[] = '%'.$title.'%';
             $filters .= ' du titre '.$title;
         } elseif (str_contains($q, 'auteur:')) { // Recherche par auteur
             $author = str_replace("auteur:", "", $q);
-            $sql[] = "`article_authors` LIKE '%".$author."%'";
+            $sql[] = "`article_authors` LIKE ?";
+            $searchParams[] = '%'.$author.'%';
             $filters .= ' de l\'auteur '.$author;
         } elseif (str_contains($q, 'collection:')) { // Recherche par collection
             $collection = str_replace("collection:", "", $q);
-            $sql[] = "`article_collection` LIKE '%".$collection."%'";
+            $sql[] = "`article_collection` LIKE ?";
+            $searchParams[] = '%'.$collection.'%';
             $filters .= ' de la collection '.$collection;
         } elseif (strstr($q, 'editeur:') || strstr($q, 'éditeur:')) { // Recherche par editeur
             $editeur = str_replace(array("editeur:","éditeur:"), "", $q);
-            $sql[] = "`article_publisher` LIKE '%".$editeur."%'";
+            $sql[] = "`article_publisher` LIKE ?";
+            $searchParams[] = '%'.$editeur.'%';
             $filters .= ' de l\'éditeur '.$editeur;
         } elseif (str_contains($q, 'date:')) { // Ajoute au stock le
             $date = str_replace("date:", "", $q);
-            $sql[] = "`stock_purchase_date` LIKE '".$date."%' ";
+            $sql[] = "`stock_purchase_date` LIKE ?";
+            $searchParams[] = $date.'%';
             $filters .= ' ajoutés le '._date($date, 'j f Y');
         } elseif (str_contains($q, 'date<')) { // Ajoute au stock avant le
             $date = str_replace("date<", "", $q);
-            $sql[] = "`stock_purchase_date` < '".$date." 00:00:00' ";
+            $sql[] = "`stock_purchase_date` < ?";
+            $searchParams[] = $date.' 00:00:00';
             $filters .= ' ajoutés avant le '._date($date, 'j f Y');
         } elseif (str_contains($q, 'date>')) { // Ajoute au stock avant le
             $date = str_replace("date>", "", $q);
-            $sql[] = "`stock_purchase_date` > '".$date." 00:00:00' ";
+            $sql[] = "`stock_purchase_date` > ?";
+            $searchParams[] = $date.' 00:00:00';
             $filters .= ' ajoutés après le '._date($date, 'j f Y');
         } elseif (strstr($q, 'etat:') || strstr($q, 'état:')) {
             $q = str_replace(array("etat:","état:"), '', $q);
@@ -153,7 +161,8 @@ if (!empty($searchQuery)) {
                 $terms .= ' ';
             }
             $terms .= $q;
-            $sql[] .= "`article_keywords` LIKE '%".addslashes($q)."%'";
+            $sql[] = "`article_keywords` LIKE ?";
+            $searchParams[] = '%'.$q.'%';
         }
     }
 
@@ -221,7 +230,7 @@ $sql_query = "
     GROUP BY `articles`.`article_id`";
 
 // Compter le nombre de résultats
-$numQ = EntityManager::prepareAndExecute("SELECT `articles`.`article_id` ".$sql_query, []);
+$numQ = EntityManager::prepareAndExecute("SELECT `articles`.`article_id` ".$sql_query, $searchParams);
 $num = count($numQ->fetchAll());
 
 // Pagination
@@ -263,7 +272,7 @@ $sql = EntityManager::prepareAndExecute("
     ".$sql_query." 
     ".$_REQ_ORDER." 
     ".$_REQ_LIMIT,
-    []
+    $searchParams
 );
 
 $table = null;
