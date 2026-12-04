@@ -43,6 +43,10 @@
 - La page de connexion a été revue pour distinguer le compte du site et Axys :
   la connexion par e-mail est présentée en premier, et Axys est expliqué dans
   une section séparée, avec un lien « Qu'est-ce que Axys ? ».
+- Les cycles qui partagent la même adresse (créés par d'anciens imports
+  Noosfere) sont fusionnés à la mise à jour, ce qui rétablit l'affichage de tous
+  les livres de la série, et une même adresse ne peut plus être utilisée par
+  deux cycles.
 
 ### Corrections
 
