@@ -530,11 +530,7 @@ if (!isset($_ITEM_NAME)) {
     }
 
     $sortQueries = [];
-    foreach ([
-        'article_title_alphabetic0', 'article_authors_alphabetic0', 'article_collection0',
-        'article_number0', 'article_cycle0', 'article_tome0', 'article_pubdate1',
-        'stock_purchase_date1', 'best_price0', 'best_price1', 'random0',
-    ] as $sortKey) {
+    foreach (array_keys($sortLabels) as $sortKey) {
         $sortParams = $baseQueryParams;
         if ($searchQuery !== '') {
             $sortParams['q'] = $searchQuery;
@@ -542,6 +538,19 @@ if (!isset($_ITEM_NAME)) {
         $sortParams['o'] = substr($sortKey, 0, -1);
         $sortParams['d'] = substr($sortKey, -1);
         $sortQueries[$sortKey] = '?'.http_build_query($sortParams);
+    }
+
+    $filterOptions = '';
+    foreach ($filterLabels as $filter => $label) {
+        $color = $filterColors[$filter];
+        $filterOptions .= '
+                    <a class="dropdown-item" href="'.htmlspecialchars($filterQueries[$filter]).'" data-color="'.$color.'"'.$sel[$filter].'><i class="fa fa-square '.$color.'"></i>&nbsp; '.$label.'</a>';
+    }
+
+    $sortOptions = '';
+    foreach ($sortLabels as $sortKey => $label) {
+        $sortOptions .= '
+                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries[$sortKey]).'"'.$sel[$sortKey].'>'.$label.'</a>';
     }
 
     $listContent = '
@@ -559,11 +568,7 @@ if (!isset($_ITEM_NAME)) {
                 <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-toggle="dropdown">
                     <i class="fa fa-square '.$filterColor.'"></i>&nbsp; '.$filterLabel.' <span class="caret"></span>
                 </button>
-                <div class="dropdown-menu">
-                    <a class="dropdown-item" href="'.htmlspecialchars($filterQueries['all']).'" data-color="black"'.$sel['all'].'><i class="fa fa-square black"></i>&nbsp; tous les livres</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($filterQueries['neuf']).'" data-color="green"'.$sel['neuf'].'><i class="fa fa-square green"></i>&nbsp; livres neufs</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($filterQueries['occasion']).'" data-color="orange"'.$sel['occasion'].'><i class="fa fa-square orange"></i>&nbsp; livres d\'occasion</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($filterQueries['indisp']).'" data-color="red"'.$sel['indisp'].'><i class="fa fa-square red"></i>&nbsp; pas en stock</a>
+                <div class="dropdown-menu">'.$filterOptions.'
                 </div>
             </span>
 
@@ -573,18 +578,7 @@ if (!isset($_ITEM_NAME)) {
                 <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-toggle="dropdown">
                     '.$sortLabel.' <span class="caret"></span>
                 </button>
-                <div class="dropdown-menu">
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['article_title_alphabetic0']).'"'.$sel['article_title_alphabetic0'].'>titre</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['article_authors_alphabetic0']).'"'.$sel['article_authors_alphabetic0'].'>auteur</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['article_collection0']).'"'.$sel['article_collection0'].'>collection</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['article_number0']).'"'.$sel['article_number0'].'>numéro de collection</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['article_cycle0']).'"'.$sel['article_cycle0'].'>série</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['article_tome0']).'"'.$sel['article_tome0'].'>numéro de volume</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['article_pubdate1']).'"'.$sel['article_pubdate1'].'>date de parution</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['stock_purchase_date1']).'"'.$sel['stock_purchase_date1'].'>date d\'ajout au stock</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['best_price0']).'"'.$sel['best_price0'].'>prix, du - cher au + cher</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['best_price1']).'"'.$sel['best_price1'].'>prix, du + cher au - cher</a>
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries['random0']).'"'.$sel['random0'].'>ordre aléatoire</a>
+                <div class="dropdown-menu">'.$sortOptions.'
                 </div>
             </span>
 
