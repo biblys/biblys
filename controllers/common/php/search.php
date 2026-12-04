@@ -166,12 +166,12 @@ return function (
         $pageTitle = $type . ' ' . $filters;
 
         if (!empty($terms)) {
-            $cleanQuery = trim(htmlspecialchars($terms));
+            $cleanQuery = trim($terms);
             $pageTitle = "Recherche de « $cleanQuery » $filters";
         }
 
         $request->attributes->set("page_title", $pageTitle);
-        $content .= '<h2>' . $pageTitle . '</h2>';
+        $content .= '<h2>' . htmlspecialchars($pageTitle) . '</h2>';
 
         $_SEARCH_TERMS = $_GET['q'];
 
