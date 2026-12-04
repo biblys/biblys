@@ -508,7 +508,12 @@ class Article extends Entity
     {
         $sm = new StockManager();
 
-        $where = ['article_id' => $this->get('id')];
+        $where = [
+            'article_id' => $this->get('id'),
+            'stock_selling_date' => 'NULL',
+            'stock_return_date' => 'NULL',
+            'stock_lost_date' => 'NULL',
+        ];
 
         if ($condition === 'new') {
             $where['stock_condition'] = 'Neuf';
@@ -518,7 +523,7 @@ class Article extends Entity
             $where['stock_condition'] = '!= Neuf';
         }
 
-        $copies = $sm->getAll($where, $options);
+        $copies = $sm->getAll($where, $options, withJoins: false);
         $results = [];
 
         foreach ($copies as $copy) {

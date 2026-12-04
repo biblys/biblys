@@ -598,6 +598,93 @@ class ArticleTest extends PHPUnit\Framework\TestCase
     }
 
     /**
+     * @throws Exception
+     */
+    public function testGetAvailableItemsExcludesUnavailableCopies()
+    {
+        // given
+        $sm = new StockManager();
+        $cm = new CartManager();
+        $article = EntityFactory::createArticle();
+        $shopCart = $cm->create(["cart_type" => "shop"]);
+        $attributes = ["article_id" => $article->get("id"), "stock_condition" => "Neuf"];
+        $available = $sm->create($attributes);
+        $sm->create($attributes + ["stock_selling_date" => "2024-01-01 00:00:00"]);
+        $sm->create($attributes + ["stock_return_date" => "2024-01-01 00:00:00"]);
+        $sm->create($attributes + ["stock_lost_date" => "2024-01-01 00:00:00"]);
+        $sm->create($attributes + ["cart_id" => $shopCart->get("id")]);
+
+        // when
+        $copies = $article->getAvailableItems();
+
+        // then
+        $this->assertEquals(
+            [$available->get("id")],
+            array_map(fn($copy) => $copy->get("id"), $copies),
+            "it should only return copies that are neither gone nor reserved"
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testGetAvailableItemsDoesNotLoadGoneCopies()
+    {
+        // given
+        $sm = new StockManager();
+        $article = EntityFactory::createArticle();
+        $sm->create(["article_id" => $article->get("id")]);
+        $countSelects = function () use ($article): int {
+            $status = "SHOW SESSION STATUS LIKE 'Com_select'";
+            $before = (int) EntityManager::prepareAndExecute($status)->fetch()["Value"];
+            $article->getAvailableItems();
+            return (int) EntityManager::prepareAndExecute($status)->fetch()["Value"] - $before;
+        };
+        $selectsWithoutGoneCopies = $countSelects();
+
+        // when
+        foreach (["stock_selling_date", "stock_return_date", "stock_lost_date"] as $goneDate) {
+            $sm->create(["article_id" => $article->get("id"), $goneDate => "2024-01-01 00:00:00"]);
+        }
+
+        // then
+        $this->assertEquals(
+            $selectsWithoutGoneCopies,
+            $countSelects(),
+            "it should not run more queries for sold, returned or lost copies"
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testGetAvailableItemsDoesNotLoadRelationsOfEachCopy()
+    {
+        // given
+        $sm = new StockManager();
+        $article = EntityFactory::createArticle();
+        $sm->create(["article_id" => $article->get("id")]);
+        $countSelects = function () use ($article): int {
+            $status = "SHOW SESSION STATUS LIKE 'Com_select'";
+            $before = (int) EntityManager::prepareAndExecute($status)->fetch()["Value"];
+            $article->getAvailableItems();
+            return (int) EntityManager::prepareAndExecute($status)->fetch()["Value"] - $before;
+        };
+        $selectsForOneCopy = $countSelects();
+
+        // when
+        $sm->create(["article_id" => $article->get("id")]);
+        $sm->create(["article_id" => $article->get("id")]);
+
+        // then
+        $this->assertEquals(
+            $selectsForOneCopy,
+            $countSelects(),
+            "it should not run more queries for each available copy"
+        );
+    }
+
+    /**
      * Test getting available copies for article
      * @throws Exception
      */

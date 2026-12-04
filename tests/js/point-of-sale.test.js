@@ -510,6 +510,23 @@ describe('PointOfSale sale', () => {
     expect(dependencies.confirm).not.toHaveBeenCalled();
   });
 
+  it.each(['cart_cash', 'cart_cheque', 'cart_card'])(
+    'sends %s as a whole number of cents',
+    async (field) => {
+      // given
+      await startPointOfSale(buildDependencies(), [cartLine(1, 1999)]);
+      fetchMock.mockResolvedValue(jsonResponse({ success: true, order_id: 7 }));
+      type(`#${field}`, '19.99');
+
+      // when
+      submitCheckout();
+
+      // then
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+      expect(new URLSearchParams(fetchMock.mock.calls[0][1].body).get(field)).toBe('1999');
+    },
+  );
+
   it('stays on the page and shows the error when the sale cannot be saved', async () => {
     // given
     const dependencies = buildDependencies();

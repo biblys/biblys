@@ -50,6 +50,23 @@
   verrouillées dans `composer.lock`, et non plus les plus récentes disponibles.
 - L'intégration continue exécute désormais les tests JavaScript.
 
+## 3.18.5 (4 décembre 2026)
+
+### Corrections
+
+- Les options de tri et de filtre des listes de livres ne sont plus des liens,
+  que les robots suivaient jusqu'à saturer le serveur.
+- Les listes de livres et les fiches ne chargent plus les exemplaires vendus,
+  retournés ou perdus, ni les données liées à chaque exemplaire disponible, ce
+  qui accélère nettement les pages des articles à nombreux exemplaires.
+- Le fichier `robots.txt` interdit aux robots les adresses de listes triées ou
+  filtrées et limite leur rythme d'exploration.
+- La caisse n'enregistre plus certains montants avec 1 centime de moins que la
+  somme saisie, comme 19,99 €.
+- Sur la page de choix du mode de paiement, le titre du site est de nouveau
+  affiché comme ordre du chèque quand l'option `name_for_check_payment` n'est
+  pas renseignée.
+
 ## 3.18.4 (27 novembre 2026)
 
 ### Corrections

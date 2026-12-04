@@ -33,9 +33,8 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function rememberChoice(link, keys) {
-    const linkParams = new URL(link.href, window.location.href).searchParams;
     keys.forEach(function(key) {
-      if (linkParams.has(key)) pendingParams.set(key, linkParams.get(key));
+      if (link.dataset[key]) pendingParams.set(key, link.dataset[key]);
       else pendingParams.delete(key);
     });
     pendingParams.delete('p');

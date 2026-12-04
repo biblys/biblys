@@ -69,7 +69,7 @@ class ListTest extends TestCase
         );
     }
 
-    public function testListKeepsSearchQueryInSortLinks()
+    public function testListExposesNoSortOrFilterUrl()
     {
         // given
         $GLOBALS["LEGACY_REQUEST"] = new Request(query: ["q" => "Fleuve Noir"]);
@@ -80,10 +80,51 @@ class ListTest extends TestCase
         $content = require __DIR__ . "/../../../../controllers/common/php/_list.php";
 
         // then
-        $this->assertStringContainsString(
-            "?q=Fleuve+Noir&amp;o=article_title_alphabetic&amp;d=0",
+        $this->assertDoesNotMatchRegularExpression(
+            '/(href|action)="[^"]*[?;&](q|o|d)=/',
             $content,
-            "it should keep the search query in sort links"
+            "it should not expose sort or filter urls that robots could crawl"
+        );
+    }
+
+    public function testListSortOptionsCarryTheirParameters()
+    {
+        // given
+        $GLOBALS["LEGACY_REQUEST"] = new Request(query: ["q" => "Introuvable"]);
+        $_REQ = null;
+        $terms = null;
+
+        // when
+        $content = require __DIR__ . "/../../../../controllers/common/php/_list.php";
+
+        // then
+        $this->assertStringContainsString(
+            'data-o="article_title_alphabetic" data-d="0"',
+            $content,
+            "it should carry the sort order of each option"
+        );
+    }
+
+    public function testListFilterOptionsKeepSearchTerms()
+    {
+        // given
+        $GLOBALS["LEGACY_REQUEST"] = new Request(query: ["q" => "Fleuve etat:neuf"]);
+        $_REQ = null;
+        $terms = null;
+
+        // when
+        $content = require __DIR__ . "/../../../../controllers/common/php/_list.php";
+
+        // then
+        $this->assertStringContainsString(
+            'data-q="Fleuve etat:occasion"',
+            $content,
+            "it should replace the condition filter and keep the search terms"
+        );
+        $this->assertStringContainsString(
+            'data-q="Fleuve" data-color="black"',
+            $content,
+            "it should remove the condition filter for all books"
         );
     }
 
