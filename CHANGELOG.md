@@ -4,6 +4,8 @@
 
 ### Corrections
 
+- Le fichier `robots.txt` interdit aux robots les adresses de listes triées ou
+  filtrées et limite leur rythme d'exploration.
 - La caisse n'enregistre plus certains montants avec 1 centime de moins que la
   somme saisie, comme 19,99 €.
 - Sur la page de choix du mode de paiement, le titre du site est de nouveau
