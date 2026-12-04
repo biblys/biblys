@@ -512,47 +512,28 @@ if (!isset($_ITEM_NAME)) {
     ];
     $sortLabel = $sortLabels[$listOrderBy.$listSortOrder] ?? $sortLabels['stock_purchase_date1'];
 
-    // Liens de filtre et de tri (rechargement de page, sans AJAX)
-    $baseQueryParams = $request->query->all();
-    unset($baseQueryParams['p'], $baseQueryParams['s'], $baseQueryParams['_FORMAT'], $baseQueryParams['q']);
-
-    $filterQueries = [];
+    // Choix de filtre et de tri : des boutons plutôt que des liens, pour que les
+    // robots n'explorent pas toutes les combinaisons (l'adresse est construite par _list.js)
     $filterTermsFor = [];
-    foreach (['all', 'neuf', 'occasion', 'indisp'] as $filter) {
+    foreach (array_keys($filterLabels) as $filter) {
         $filterTerms = trim(preg_replace('/ ?etat:\S+/', '', $searchQuery));
         if ($filter !== 'all') {
             $filterTerms = trim($filterTerms.' etat:'.$filter);
         }
         $filterTermsFor[$filter] = htmlspecialchars($filterTerms);
-        $filterParams = $baseQueryParams;
-        if ($filterTerms !== '') {
-            $filterParams['q'] = $filterTerms;
-        }
-        $filterQueries[$filter] = count($filterParams) ? '?'.http_build_query($filterParams) : '?';
-    }
-
-    $sortQueries = [];
-    foreach (array_keys($sortLabels) as $sortKey) {
-        $sortParams = $baseQueryParams;
-        if ($searchQuery !== '') {
-            $sortParams['q'] = $searchQuery;
-        }
-        $sortParams['o'] = substr($sortKey, 0, -1);
-        $sortParams['d'] = substr($sortKey, -1);
-        $sortQueries[$sortKey] = '?'.http_build_query($sortParams);
     }
 
     $filterOptions = '';
     foreach ($filterLabels as $filter => $label) {
         $color = $filterColors[$filter];
         $filterOptions .= '
-                    <a class="dropdown-item" href="'.htmlspecialchars($filterQueries[$filter]).'" data-q="'.$filterTermsFor[$filter].'" data-color="'.$color.'"'.$sel[$filter].'><i class="fa fa-square '.$color.'"></i>&nbsp; '.$label.'</a>';
+                    <button type="button" class="dropdown-item" data-q="'.$filterTermsFor[$filter].'" data-color="'.$color.'"'.$sel[$filter].'><i class="fa fa-square '.$color.'"></i>&nbsp; '.$label.'</button>';
     }
 
     $sortOptions = '';
     foreach ($sortLabels as $sortKey => $label) {
         $sortOptions .= '
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries[$sortKey]).'" data-o="'.substr($sortKey, 0, -1).'" data-d="'.substr($sortKey, -1).'"'.$sel[$sortKey].'>'.$label.'</a>';
+                    <button type="button" class="dropdown-item" data-o="'.substr($sortKey, 0, -1).'" data-d="'.substr($sortKey, -1).'"'.$sel[$sortKey].'>'.$label.'</button>';
     }
 
     $listContent = '

@@ -69,7 +69,7 @@ class ListTest extends TestCase
         );
     }
 
-    public function testListKeepsSearchQueryInSortLinks()
+    public function testListExposesNoSortOrFilterUrl()
     {
         // given
         $GLOBALS["LEGACY_REQUEST"] = new Request(query: ["q" => "Fleuve Noir"]);
@@ -80,10 +80,10 @@ class ListTest extends TestCase
         $content = require __DIR__ . "/../../../../controllers/common/php/_list.php";
 
         // then
-        $this->assertStringContainsString(
-            "?q=Fleuve+Noir&amp;o=article_title_alphabetic&amp;d=0",
+        $this->assertDoesNotMatchRegularExpression(
+            '/(href|action)="[^"]*[?;&](q|o|d)=/',
             $content,
-            "it should keep the search query in sort links"
+            "it should not expose sort or filter urls that robots could crawl"
         );
     }
 

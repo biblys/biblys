@@ -4,6 +4,8 @@
 
 ### Corrections
 
+- Les options de tri et de filtre des listes de livres ne sont plus des liens,
+  que les robots suivaient jusqu'à saturer le serveur.
 - Le fichier `robots.txt` interdit aux robots les adresses de listes triées ou
   filtrées et limite leur rythme d'exploration.
 - La caisse n'enregistre plus certains montants avec 1 centime de moins que la
