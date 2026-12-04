@@ -87,6 +87,47 @@ class ListTest extends TestCase
         );
     }
 
+    public function testListSortOptionsCarryTheirParameters()
+    {
+        // given
+        $GLOBALS["LEGACY_REQUEST"] = new Request(query: ["q" => "Introuvable"]);
+        $_REQ = null;
+        $terms = null;
+
+        // when
+        $content = require __DIR__ . "/../../../../controllers/common/php/_list.php";
+
+        // then
+        $this->assertStringContainsString(
+            'data-o="article_title_alphabetic" data-d="0"',
+            $content,
+            "it should carry the sort order of each option"
+        );
+    }
+
+    public function testListFilterOptionsKeepSearchTerms()
+    {
+        // given
+        $GLOBALS["LEGACY_REQUEST"] = new Request(query: ["q" => "Fleuve etat:neuf"]);
+        $_REQ = null;
+        $terms = null;
+
+        // when
+        $content = require __DIR__ . "/../../../../controllers/common/php/_list.php";
+
+        // then
+        $this->assertStringContainsString(
+            'data-q="Fleuve etat:occasion"',
+            $content,
+            "it should replace the condition filter and keep the search terms"
+        );
+        $this->assertStringContainsString(
+            'data-q="Fleuve" data-color="black"',
+            $content,
+            "it should remove the condition filter for all books"
+        );
+    }
+
     #[DataProvider("paramsThatMustBeStringsProvider")]
     public function testListRejectsParamGivenAsArray(string $paramName)
     {
