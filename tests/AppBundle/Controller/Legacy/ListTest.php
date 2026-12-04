@@ -18,6 +18,7 @@
 namespace AppBundle\Controller\Legacy;
 
 use Biblys\Test\ModelFactory;
+use Model\ArticleQuery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -146,5 +147,58 @@ class ListTest extends TestCase
     public static function paramsThatMustBeStringsProvider(): array
     {
         return [["q"], ["o"], ["d"], ["p"]];
+    }
+
+    public static function searchPrefixProvider(): array
+    {
+        return [
+            "titre" => ["titre:"],
+            "auteur" => ["auteur:"],
+            "collection" => ["collection:"],
+            "éditeur" => ["éditeur:"],
+            "mots-clés" => [""],
+        ];
+    }
+
+    #[DataProvider("searchPrefixProvider")]
+    public function testSearchTermIsNotInterpretedAsSql(string $prefix)
+    {
+        // given
+        ArticleQuery::create()->deleteAll();
+        $articleThatShouldNotAppear = ModelFactory::createArticle(
+            title: "Hors recherche",
+            ean: "9781000000001",
+            url: "auteur/hors-recherche",
+        );
+        $GLOBALS["LEGACY_REQUEST"] = new Request(query: ["q" => $prefix."introuvable%'+OR+'1%'='1"]);
+        $_REQ = null;
+        $terms = null;
+        $filters = null;
+
+        // when
+        $content = require __DIR__ . "/../../../../controllers/common/php/_list.php";
+
+        // then
+        $this->assertStringNotContainsString($articleThatShouldNotAppear->getUrl(), $content);
+    }
+
+    public function testSearchByTitleAcceptsAnApostrophe()
+    {
+        // given
+        ModelFactory::createArticle(
+            title: "L'Apostrophe",
+            ean: "9781000000002",
+            url: "auteur/l-apostrophe",
+        );
+        $GLOBALS["LEGACY_REQUEST"] = new Request(query: ["q" => "titre:L'Apostrophe"]);
+        $_REQ = null;
+        $terms = null;
+        $filters = null;
+
+        // when
+        $content = require __DIR__ . "/../../../../controllers/common/php/_list.php";
+
+        // then
+        $this->assertStringContainsString("auteur/l-apostrophe", $content);
     }
 }
