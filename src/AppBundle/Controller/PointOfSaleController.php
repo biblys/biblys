@@ -21,6 +21,7 @@ namespace AppBundle\Controller;
 use Biblys\Exception\CannotAddStockItemToCartException;
 use Biblys\Exception\CannotFindCustomerException;
 use Biblys\Exception\CannotRemoveStockItemFromCartException;
+use Biblys\Exception\CannotUpdateStockItemPriceException;
 use Biblys\Service\BodyParamsService;
 use Biblys\Service\CurrentSite;
 use Biblys\Service\CurrentUser;
@@ -29,13 +30,17 @@ use Biblys\Service\QueryParamsService;
 use Biblys\Service\TemplateService;
 use CartManager;
 use Framework\Controller;
+use Model\Article;
 use Model\Cart;
 use Model\CartQuery;
 use Model\CustomerQuery;
+use Model\Stock;
 use Model\StockQuery;
 use Model\UserQuery;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Exception\PropelException;
+use Repository\ArticleRepository;
+use Repository\StockRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,6 +52,7 @@ use Usecase\AddStockItemToPointOfSaleCartUsecase;
 use Usecase\ClearPointOfSaleCartUsecase;
 use Usecase\CreatePointOfSaleOrderUsecase;
 use Usecase\RemoveStockItemFromPointOfSaleCartUsecase;
+use Usecase\UpdatePointOfSaleCartItemPriceUsecase;
 use Usecase\UpdatePointOfSaleCartUsecase;
 use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
@@ -92,7 +98,7 @@ class PointOfSaleController extends Controller
             }
 
             $newCart = new Cart();
-            $newCart->setType('shop');
+            $newCart->setType(Cart::TYPE_SHOP);
             $newCart->setSellerId($currentUser->getUser()->getId());
             $newCart->save();
             return new RedirectResponse("/admin/caisse?cart_id={$newCart->getId()}");
@@ -157,6 +163,74 @@ class PointOfSaleController extends Controller
             'customer' => $customer,
             'point_of_sale_carts' => $pointOfSaleCarts,
         ], isPrivate: true);
+    }
+
+    /**
+     * Searches for articles available in stock, one result per available
+     * item (all new copies of an article are grouped in a single result).
+     *
+     * @throws PropelException
+     */
+    public function searchArticlesAction(
+        CurrentUser        $currentUser,
+        CurrentSite        $currentSite,
+        QueryParamsService $queryParams,
+    ): JsonResponse
+    {
+        $currentUser->authAdmin();
+
+        $queryParams->parse(["term" => ["type" => "string", "default" => ""]]);
+
+        $articles = (new ArticleRepository())->search($queryParams->get("term"), $currentSite);
+        $itemsByArticleId = (new StockRepository())
+            ->getItemsAvailableAtPointOfSaleForArticles($articles, $currentSite);
+
+        $results = [];
+        foreach ($articles as $article) {
+            $availableItems = $itemsByArticleId[$article->getId()] ?? [];
+            $newItems = array_values(array_filter(
+                $availableItems,
+                fn(Stock $item) => $item->getCondition() === Stock::CONDITION_NEW,
+            ));
+            $usedItems = array_filter(
+                $availableItems,
+                fn(Stock $item) => $item->getCondition() !== Stock::CONDITION_NEW,
+            );
+
+            if (count($newItems) > 0) {
+                $results[] = $this->_buildArticleSearchResult($article, $newItems[0], count($newItems));
+            }
+
+            foreach ($usedItems as $usedItem) {
+                $results[] = $this->_buildArticleSearchResult($article, $usedItem, 1);
+            }
+        }
+
+        return new JsonResponse(["results" => $results]);
+    }
+
+    /**
+     * @throws PropelException
+     */
+    private function _buildArticleSearchResult(Article $article, Stock $stockItem, int $count): array
+    {
+        $title = $article->getTitle();
+        $publisher = $article->getPublisher()->getName();
+        $condition = $stockItem->getCondition();
+        // currency() returns HTML entities (&nbsp;, &euro;): decode them
+        // because the result is displayed as plain text
+        $price = html_entity_decode(currency($stockItem->getSellingPrice() / 100));
+
+        return [
+            "label" => sprintf("%s (%s, %s, %s)", $title, $publisher, $condition, $price),
+            "value" => $stockItem->getId(),
+            "title" => $title,
+            "authors" => $article->getAuthors(),
+            "publisher" => $publisher,
+            "count" => $count,
+            "condition" => $condition,
+            "price" => $price,
+        ];
     }
 
     /**
@@ -236,6 +310,42 @@ class PointOfSaleController extends Controller
         }
 
         return new RedirectResponse("/admin/caisse?cart_id=$cartId");
+    }
+
+    /**
+     * @throws PropelException
+     */
+    public function updateItemPriceAction(
+        Request         $request,
+        CurrentUser     $currentUser,
+        TemplateService $templateService,
+        int             $cartId,
+        int             $stockItemId,
+    ): Response
+    {
+        $currentUser->authAdmin();
+
+        if (!CartQuery::create()->filterById($cartId)->exists()) {
+            throw new NotFoundHttpException("Panier $cartId introuvable");
+        }
+
+        $bodyParams = new BodyParamsService($request);
+        $bodyParams->parse(["price" => ["type" => "numeric"]]);
+
+        try {
+            $usecase = new UpdatePointOfSaleCartItemPriceUsecase();
+            $stockItem = $usecase->execute($cartId, $stockItemId, $bodyParams->getInteger("price"));
+        } catch (CannotUpdateStockItemPriceException $exception) {
+            throw new BadRequestHttpException($exception->getMessage(), $exception);
+        }
+
+        return new JsonResponse([
+            "success" => "Le prix de l'exemplaire n° $stockItemId a été modifié.",
+            "line" => $templateService->render(
+                "AppBundle:PointOfSale:_cart_line.html.twig",
+                ["stockItem" => $stockItem],
+            ),
+        ]);
     }
 
     /**

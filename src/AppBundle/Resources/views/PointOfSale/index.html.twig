@@ -20,6 +20,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 {% block main %}
 
+  <div id="point-of-sale">
+
     {% if is_tva_enabled %}
       <div class="pos-legal-notice alert alert-warning mb-4">
         <p class="mb-1">
@@ -52,7 +54,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     </h1>
 
     <h3 class="mt-4 mb-3">
-      <span id="cart_title" class="event pointer" contenteditable>{{ cart.get('cart_title')|raw }}</span>
+      <span id="cart_title" class="pointer" contenteditable>{{ cart.get('cart_title')|raw }}</span>
     </h3>
 
     <section class="pos-section">
@@ -123,7 +125,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           </tbody>
         </table>
 
-        <form id="checkout" class="event mb-0">
+        <form id="checkout" class="mb-0">
           <fieldset class="text-center">
             <button class="btn btn-primary" type="submit">Enregistrer la vente</button>
           </fieldset>
@@ -137,36 +139,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         Panier en cours (<span id="cart_count">{{ cart_count }}</span> article<span id="cart_count_s">{% if cart_count > 1 %}s{% endif %}</span>)
       </h3>
 
-      <form id="checkout_add" class="event">
-        <fieldset>
-          <div class="form-group row">
-            <label for="checkout_add_input" class="col-2 col-form-label">Ajouter un article</label>
-            <div class="col">
-              <input type="text" name="checkout_add_input" id="checkout_add_input" class="form-control event" autocomplete="off" autofocus>
-            </div>
-          </div>
-        </fieldset>
-      </form>
+      <div class="form-group row">
+        <div class="col-2 col-form-label">Ajouter un article</div>
+        <div class="col">
+          {% include "AppBundle:Utils:_entity-search-field.html.twig" with {
+            field_id: "article",
+            query_url: path("point_of_sale_search_articles"),
+            label: "Rechercher un article (titre, auteur, code-barres…)",
+            autofocus: true,
+          } %}
+        </div>
+      </div>
 
-      <table id="checkout_add_results" class="table table-hover">
-      </table>
-
-      <table id="checkout_cart" class="table table-hover mb-0">
-        <thead>
-          <tr>
-            <th>Ref.</th>
-            <th></th>
-            <th>Article</th>
-            <th>Prix</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for stockItem in cart_stock_items %}
-            {% include 'AppBundle:PointOfSale:_cart_line.html.twig' %}
-          {% endfor %}
-        </tbody>
-      </table>
+      <ul id="checkout_cart" class="pos-cart">
+        {% for stockItem in cart_stock_items %}
+          {% include 'AppBundle:PointOfSale:_cart_line.html.twig' %}
+        {% endfor %}
+      </ul>
 
     </section>
 
@@ -197,7 +186,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
               <td class="text-right">{{ pointOfSaleCart.amount|currency(true)|raw }}</td>
               <td class="text-center">
                 <button data-clear_cart="{{ pointOfSaleCart.id }}"
-                   data-confirm="Voulez-vous vraiment VIDER ce panier et remettre {{ pointOfSaleCart.count }} exemplaire{% if pointOfSaleCart.count > 1 %}s{% endif %} en vente ?"
+                   data-clear_cart_confirmation="Voulez-vous vraiment VIDER ce panier et remettre {{ pointOfSaleCart.count }} exemplaire{% if pointOfSaleCart.count > 1 %}s{% endif %} en vente ?"
                    title="Vider le panier et remettre {{ pointOfSaleCart.count }} exemplaire{% if pointOfSaleCart.count > 1 %}s{% endif %} en vente."
                    class="btn btn-danger btn-sm">
                   <i class="fa fa-trash-can"></i>
@@ -209,5 +198,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       </table>
 
     </section>
+
+  </div>
 
 {% endblock %}

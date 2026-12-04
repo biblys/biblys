@@ -21,7 +21,6 @@ namespace Repository;
 use Biblys\Service\CurrentSite;
 use Biblys\Test\ModelFactory;
 use Model\ArticleQuery;
-use Model\Stock;
 use Model\StockQuery;
 use PHPUnit\Framework\TestCase;
 use Propel\Runtime\Exception\PropelException;
@@ -122,66 +121,65 @@ class StockRepositoryTest extends TestCase
     /**
      * @throws PropelException
      */
-    public function testGetAvailableUsedItemsForReturnsOnlyUsedAvailableCopiesSortedByPrice(): void
+    public function testGetItemsAvailableAtPointOfSaleForArticlesExcludesCopiesInAShopCart(): void
     {
         // given
         $article = ModelFactory::createArticle();
-        ModelFactory::createStockItem(article: $article, condition: Stock::CONDITION_NEW, sellingPrice: 500);
-        $cheap = ModelFactory::createStockItem(article: $article, condition: "Bon état", sellingPrice: 300);
-        $expensive = ModelFactory::createStockItem(article: $article, condition: "Très bon état", sellingPrice: 800);
-        ModelFactory::createStockItem(article: $article, condition: "Bon état", sellingPrice: 400, sellingDate: new \DateTime());
+        $free = ModelFactory::createStockItem(article: $article, sellingPrice: 500);
+        $shopCart = ModelFactory::createCart();
+        $shopCart->setType("shop");
+        $shopCart->save();
+        ModelFactory::createStockItem(article: $article, sellingPrice: 500, cart: $shopCart);
+        $webCart = ModelFactory::createCart();
+        $webCart->setType("web");
+        $webCart->save();
+        $inWebCart = ModelFactory::createStockItem(article: $article, sellingPrice: 500, cart: $webCart);
+        ModelFactory::createStockItem(article: $article, sellingPrice: 500, sellingDate: new \DateTime());
         $currentSite = $this->createMock(CurrentSite::class);
         $repository = new StockRepository();
 
         // when
-        $items = $repository->getAvailableUsedItemsFor($article, $currentSite);
+        $itemsByArticleId = $repository->getItemsAvailableAtPointOfSaleForArticles([$article], $currentSite);
 
         // then
-        $this->assertCount(2, $items);
-        $this->assertEquals($cheap->getId(), $items[0]->getId());
-        $this->assertEquals($expensive->getId(), $items[1]->getId());
+        $ids = array_map(fn($item) => $item->getId(), $itemsByArticleId[$article->getId()]);
+        $this->assertEqualsCanonicalizing([$free->getId(), $inWebCart->getId()], $ids);
     }
 
     /**
      * @throws PropelException
      */
-    public function testGetAvailableUsedItemsForIncludesOtherEditionsSharingTheSameItem(): void
-    {
-        // given
-        $paperback = ModelFactory::createArticle(item: 42);
-        $hardcover = ModelFactory::createArticle(item: 42, url: "author/article-relie");
-        $unrelated = ModelFactory::createArticle(item: 43, url: "author/autre-livre");
-        $sameItem = ModelFactory::createStockItem(article: $hardcover, condition: "Bon état", sellingPrice: 600);
-        ModelFactory::createStockItem(article: $unrelated, condition: "Bon état", sellingPrice: 100);
-        $currentSite = $this->createMock(CurrentSite::class);
-        $repository = new StockRepository();
-
-        // when
-        $items = $repository->getAvailableUsedItemsFor($paperback, $currentSite);
-
-        // then
-        $this->assertCount(1, $items);
-        $this->assertEquals($sameItem->getId(), $items[0]->getId());
-    }
-
-    /**
-     * @throws PropelException
-     */
-    public function testGetAvailableUsedItemsForExcludesCopiesOutsideActiveStock(): void
+    public function testGetItemsAvailableAtPointOfSaleForArticlesGroupsItemsByArticle(): void
     {
         // given
         $article = ModelFactory::createArticle();
-        $inActiveStock = ModelFactory::createStockItem(article: $article, condition: "Bon état", sellingPrice: 300, stockage: "A1");
-        ModelFactory::createStockItem(article: $article, condition: "Bon état", sellingPrice: 300, stockage: "B2");
+        $otherArticle = ModelFactory::createArticle(url: "author/other");
+        $itemOfArticle = ModelFactory::createStockItem(article: $article, sellingPrice: 500);
+        $itemOfOtherArticle = ModelFactory::createStockItem(article: $otherArticle, sellingPrice: 700);
         $currentSite = $this->createMock(CurrentSite::class);
-        $currentSite->method("getOption")->with("active_stock")->willReturn("A1,C3");
         $repository = new StockRepository();
 
         // when
-        $items = $repository->getAvailableUsedItemsFor($article, $currentSite);
+        $itemsByArticleId = $repository->getItemsAvailableAtPointOfSaleForArticles(
+            [$article, $otherArticle],
+            $currentSite,
+        );
 
         // then
-        $this->assertCount(1, $items);
-        $this->assertEquals($inActiveStock->getId(), $items[0]->getId());
+        $this->assertCount(2, $itemsByArticleId);
+        $this->assertEquals($itemOfArticle->getId(), $itemsByArticleId[$article->getId()][0]->getId());
+        $this->assertEquals($itemOfOtherArticle->getId(), $itemsByArticleId[$otherArticle->getId()][0]->getId());
+    }
+
+    public function testGetItemsAvailableAtPointOfSaleForArticlesReturnsNothingWithoutArticles(): void
+    {
+        // given
+        $repository = new StockRepository();
+
+        // when
+        $itemsByArticleId = $repository->getItemsAvailableAtPointOfSaleForArticles([], $this->createMock(CurrentSite::class));
+
+        // then
+        $this->assertSame([], $itemsByArticleId);
     }
 }

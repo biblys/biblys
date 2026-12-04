@@ -24,6 +24,7 @@ use Biblys\Service\LoggerService;
 use Exception;
 use Model\Article;
 use Model\Event;
+use Model\Image;
 use Model\ImageQuery;
 use Model\People;
 use Model\Post;
@@ -70,13 +71,13 @@ class  CleanImagesCommand extends Command
         $result = Command::SUCCESS;
 
         try {
-            $this->_processImages(modelType: "publisher", imageType: "logo", isSiteAgnostic: true);
-            $this->_processImages(modelType: "contributor", imageType: "portrait", isSiteAgnostic: true);
-            $this->_processImages(modelType: "article", imageType: "cover", isSiteAgnostic: true);
+            $this->_processImages(modelType: "publisher", imageType: "logo");
+            $this->_processImages(modelType: "contributor", imageType: "portrait");
+            $this->_processImages(modelType: "article", imageType: "cover");
 
-            $this->_processImages(modelType: "event", imageType: "illustration", isSiteAgnostic: false);
-            $this->_processImages(modelType: "post", imageType: "illustration", isSiteAgnostic: false);
-            $this->_processImages(modelType: "stock", imageType: "photo", isSiteAgnostic: false);
+            $this->_processImages(modelType: "event", imageType: "illustration");
+            $this->_processImages(modelType: "post", imageType: "illustration");
+            $this->_processImages(modelType: "stock", imageType: "photo");
         } catch (Exception $exception) {
             $this->output->writeln("\r\nAn error occurred: " . $exception->getMessage());
             $result = Command::FAILURE;
@@ -95,13 +96,11 @@ class  CleanImagesCommand extends Command
     private function _processImages(
         string $modelType,
         string $imageType,
-        bool   $isSiteAgnostic,
     ): void
     {
         $imageQuery = ImageQuery::create();
         $logger = new LoggerService();
 
-        $getterMethodName = "get" . ucfirst($modelType);
         $imagesToCheck = $imageQuery->filterByType($imageType);
         $numberOfImagesToCheck = $imagesToCheck->count();
         $this->output->writeln("\r\nFound $numberOfImagesToCheck $modelType {$imageType}s to check.");
@@ -120,11 +119,9 @@ class  CleanImagesCommand extends Command
         foreach ($imagesToCheck->select(["id"])->find() as $imageId) {
             $image = ImageQuery::create()->findPk($imageId);
 
-            $shouldDeleteImage = $isSiteAgnostic ?
-                $image->$getterMethodName() === null :
-            [$modelType, $modelId] = $this->_getModelTypeAndId($image);
-            if ($shouldDeleteImage) {
-                $this->imagesService->deleteImageByModelId($modelType, $modelId);
+            [$modelClass, $modelId] = $this->_getModelTypeAndId($image);
+            if ($this->_isOrphan($image)) {
+                $this->imagesService->deleteImageByModelId($modelClass, $modelId);
                 $logMessage = "Deleted $imageType #{$image->getId()} for $modelType #$modelId";
                 $imagesDeleted++;
             } else {
@@ -143,6 +140,17 @@ class  CleanImagesCommand extends Command
 
         $this->deletedImages += $imagesDeleted;
         $this->keptImages += $imagesKept;
+    }
+
+    /**
+     * @throws PropelException
+     */
+    private function _isOrphan(Image $image): bool
+    {
+        $model = $image->getArticle() ?? $image->getStockItem() ?? $image->getPost()
+            ?? $image->getPublisher() ?? $image->getContributor() ?? $image->getEvent();
+
+        return $model === null;
     }
 
     /**

@@ -1,5 +1,66 @@
 # Historique des modifications
 
+## 3.19.0 (4 décembre 2026)
+
+### Améliorations
+
+- La notification de mise à jour de Biblys ne s'affiche plus dans
+  l'administration que pour les nouvelles versions majeures ou mineures, et non
+  plus pour les correctifs.
+- Il est possible de modifier le prix d'un exemplaire d'occasion directement
+  depuis la caisse, avec le bouton crayon de la ligne du panier. Le prix
+  d'origine reste affiché, barré, et il est rétabli si l'exemplaire est retiré
+  du panier.
+- La liste des articles du panier de la caisse a été redessinée, avec la
+  couverture de chaque article et un affichage adapté aux petits écrans.
+- La caisse affiche désormais un message d'erreur lorsque la communication avec
+  le serveur échoue.
+- Sur les pages contenant un champ de recherche, la touche Entrée n'est plus
+  interceptée en dehors de ce champ.
+- Les résultats d'un champ de recherche peuvent être fermés avec la touche
+  Échap, d'un clic à l'extérieur ou en quittant le champ avec Tab.
+- Les résultats d'un champ de recherche s'affichent par-dessus la page, sans
+  décaler son contenu.
+- L'aide du champ de recherche est remplacée par une courte ligne toujours
+  visible.
+- Biblys supporte désormais PHP 8.6.
+- La recherche d'article de la caisse utilise désormais le même champ de
+  recherche que le reste de l'administration. Les résultats affichent toujours
+  le titre, l'éditeur, le nombre d'exemplaires, l'état et le prix, et appuyer
+  sur Entrée ajoute directement l'article au panier lorsqu'un seul résultat
+  correspond (par exemple après un scan de code-barres).
+- Le JavaScript de la caisse a été réécrit en JavaScript natif, sans jQuery,
+  et fait désormais partie des assets compilés. Les montants saisis sont
+  arrondis au centime et les totaux sont calculés dès l'ouverture de la page.
+- Il est de nouveau possible de lier un contributeur (par exemple l'auteur
+  d'une critique) à un billet de blog, depuis la page « Liens du billet »
+  (bouton « Articles et contributeurs liés » de la page d'édition du billet).
+  Cette fonctionnalité avait disparu avec l'ancienne page de gestion des
+  liens, supprimée dans la version 3.6.1.
+- L'e-mail « Votre commande est disponible en magasin » affiche le commentaire
+  du mode d'expédition, par exemple l'adresse et les horaires de retrait. Quand
+  ce commentaire est vide, la phrase renvoyant au site est conservée.
+- La page de connexion a été revue pour distinguer le compte du site et Axys :
+  la connexion par e-mail est présentée en premier, et Axys est expliqué dans
+  une section séparée, avec un lien « Qu'est-ce que Axys ? ».
+- Les cycles qui partagent la même adresse (créés par d'anciens imports
+  Noosfere) sont fusionnés à la mise à jour, ce qui rétablit l'affichage de tous
+  les livres de la série, et une même adresse ne peut plus être utilisée par
+  deux cycles.
+
+### Corrections
+
+- La recherche et les filtres des listes de livres traitent désormais correctement les apostrophes et les autres caractères spéciaux.
+- La commande `images:clean` ne supprime plus les photos d'exemplaires ni les
+  illustrations d'actualités et d'événements encore utilisées, et supprime
+  désormais les couvertures, logos et portraits orphelins.
+
+### Maintenance
+
+- L'intégration continue teste désormais les versions des dépendances
+  verrouillées dans `composer.lock`, et non plus les plus récentes disponibles.
+- L'intégration continue exécute désormais les tests JavaScript.
+
 ## 3.18.6 (4 décembre 2026)
 
 ### Corrections
