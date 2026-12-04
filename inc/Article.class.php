@@ -508,7 +508,12 @@ class Article extends Entity
     {
         $sm = new StockManager();
 
-        $where = ['article_id' => $this->get('id')];
+        $where = [
+            'article_id' => $this->get('id'),
+            'stock_selling_date' => 'NULL',
+            'stock_return_date' => 'NULL',
+            'stock_lost_date' => 'NULL',
+        ];
 
         if ($condition === 'new') {
             $where['stock_condition'] = 'Neuf';
