@@ -24,6 +24,7 @@ use Biblys\Service\LoggerService;
 use Exception;
 use Model\Article;
 use Model\Event;
+use Model\Image;
 use Model\ImageQuery;
 use Model\People;
 use Model\Post;
@@ -101,7 +102,6 @@ class  CleanImagesCommand extends Command
         $imageQuery = ImageQuery::create();
         $logger = new LoggerService();
 
-        $getterMethodName = "get" . ucfirst($modelType);
         $imagesToCheck = $imageQuery->filterByType($imageType);
         $numberOfImagesToCheck = $imagesToCheck->count();
         $this->output->writeln("\r\nFound $numberOfImagesToCheck $modelType {$imageType}s to check.");
@@ -120,11 +120,9 @@ class  CleanImagesCommand extends Command
         foreach ($imagesToCheck->select(["id"])->find() as $imageId) {
             $image = ImageQuery::create()->findPk($imageId);
 
-            $shouldDeleteImage = $isSiteAgnostic ?
-                $image->$getterMethodName() === null :
-            [$modelType, $modelId] = $this->_getModelTypeAndId($image);
-            if ($shouldDeleteImage) {
-                $this->imagesService->deleteImageByModelId($modelType, $modelId);
+            [$modelClass, $modelId] = $this->_getModelTypeAndId($image);
+            if ($this->_isOrphan($image)) {
+                $this->imagesService->deleteImageByModelId($modelClass, $modelId);
                 $logMessage = "Deleted $imageType #{$image->getId()} for $modelType #$modelId";
                 $imagesDeleted++;
             } else {
@@ -143,6 +141,17 @@ class  CleanImagesCommand extends Command
 
         $this->deletedImages += $imagesDeleted;
         $this->keptImages += $imagesKept;
+    }
+
+    /**
+     * @throws PropelException
+     */
+    private function _isOrphan(Image $image): bool
+    {
+        $model = $image->getArticle() ?? $image->getStockItem() ?? $image->getPost()
+            ?? $image->getPublisher() ?? $image->getContributor() ?? $image->getEvent();
+
+        return $model === null;
     }
 
     /**
