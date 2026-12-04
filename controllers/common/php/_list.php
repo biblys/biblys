@@ -517,11 +517,13 @@ if (!isset($_ITEM_NAME)) {
     unset($baseQueryParams['p'], $baseQueryParams['s'], $baseQueryParams['_FORMAT'], $baseQueryParams['q']);
 
     $filterQueries = [];
+    $filterTermsFor = [];
     foreach (['all', 'neuf', 'occasion', 'indisp'] as $filter) {
         $filterTerms = trim(preg_replace('/ ?etat:\S+/', '', $searchQuery));
         if ($filter !== 'all') {
             $filterTerms = trim($filterTerms.' etat:'.$filter);
         }
+        $filterTermsFor[$filter] = htmlspecialchars($filterTerms);
         $filterParams = $baseQueryParams;
         if ($filterTerms !== '') {
             $filterParams['q'] = $filterTerms;
@@ -544,13 +546,13 @@ if (!isset($_ITEM_NAME)) {
     foreach ($filterLabels as $filter => $label) {
         $color = $filterColors[$filter];
         $filterOptions .= '
-                    <a class="dropdown-item" href="'.htmlspecialchars($filterQueries[$filter]).'" data-color="'.$color.'"'.$sel[$filter].'><i class="fa fa-square '.$color.'"></i>&nbsp; '.$label.'</a>';
+                    <a class="dropdown-item" href="'.htmlspecialchars($filterQueries[$filter]).'" data-q="'.$filterTermsFor[$filter].'" data-color="'.$color.'"'.$sel[$filter].'><i class="fa fa-square '.$color.'"></i>&nbsp; '.$label.'</a>';
     }
 
     $sortOptions = '';
     foreach ($sortLabels as $sortKey => $label) {
         $sortOptions .= '
-                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries[$sortKey]).'"'.$sel[$sortKey].'>'.$label.'</a>';
+                    <a class="dropdown-item" href="'.htmlspecialchars($sortQueries[$sortKey]).'" data-o="'.substr($sortKey, 0, -1).'" data-d="'.substr($sortKey, -1).'"'.$sel[$sortKey].'>'.$label.'</a>';
     }
 
     $listContent = '
