@@ -656,6 +656,35 @@ class ArticleTest extends PHPUnit\Framework\TestCase
     }
 
     /**
+     * @throws Exception
+     */
+    public function testGetAvailableItemsDoesNotLoadRelationsOfEachCopy()
+    {
+        // given
+        $sm = new StockManager();
+        $article = EntityFactory::createArticle();
+        $sm->create(["article_id" => $article->get("id")]);
+        $countSelects = function () use ($article): int {
+            $status = "SHOW SESSION STATUS LIKE 'Com_select'";
+            $before = (int) EntityManager::prepareAndExecute($status)->fetch()["Value"];
+            $article->getAvailableItems();
+            return (int) EntityManager::prepareAndExecute($status)->fetch()["Value"] - $before;
+        };
+        $selectsForOneCopy = $countSelects();
+
+        // when
+        $sm->create(["article_id" => $article->get("id")]);
+        $sm->create(["article_id" => $article->get("id")]);
+
+        // then
+        $this->assertEquals(
+            $selectsForOneCopy,
+            $countSelects(),
+            "it should not run more queries for each available copy"
+        );
+    }
+
+    /**
      * Test getting available copies for article
      * @throws Exception
      */
