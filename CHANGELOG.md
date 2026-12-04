@@ -57,6 +57,13 @@
   verrouillées dans `composer.lock`, et non plus les plus récentes disponibles.
 - L'intégration continue exécute désormais les tests JavaScript.
 
+## 3.18.6 (4 décembre 2026)
+
+### Corrections
+
+- La recherche et les filtres des listes de livres traitent désormais
+  correctement les apostrophes et les autres caractères spéciaux.
+
 ## 3.18.5 (4 décembre 2026)
 
 ### Corrections
