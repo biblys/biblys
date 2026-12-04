@@ -71,13 +71,13 @@ class  CleanImagesCommand extends Command
         $result = Command::SUCCESS;
 
         try {
-            $this->_processImages(modelType: "publisher", imageType: "logo", isSiteAgnostic: true);
-            $this->_processImages(modelType: "contributor", imageType: "portrait", isSiteAgnostic: true);
-            $this->_processImages(modelType: "article", imageType: "cover", isSiteAgnostic: true);
+            $this->_processImages(modelType: "publisher", imageType: "logo");
+            $this->_processImages(modelType: "contributor", imageType: "portrait");
+            $this->_processImages(modelType: "article", imageType: "cover");
 
-            $this->_processImages(modelType: "event", imageType: "illustration", isSiteAgnostic: false);
-            $this->_processImages(modelType: "post", imageType: "illustration", isSiteAgnostic: false);
-            $this->_processImages(modelType: "stock", imageType: "photo", isSiteAgnostic: false);
+            $this->_processImages(modelType: "event", imageType: "illustration");
+            $this->_processImages(modelType: "post", imageType: "illustration");
+            $this->_processImages(modelType: "stock", imageType: "photo");
         } catch (Exception $exception) {
             $this->output->writeln("\r\nAn error occurred: " . $exception->getMessage());
             $result = Command::FAILURE;
@@ -96,7 +96,6 @@ class  CleanImagesCommand extends Command
     private function _processImages(
         string $modelType,
         string $imageType,
-        bool   $isSiteAgnostic,
     ): void
     {
         $imageQuery = ImageQuery::create();
