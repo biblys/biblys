@@ -523,7 +523,7 @@ class Article extends Entity
             $where['stock_condition'] = '!= Neuf';
         }
 
-        $copies = $sm->getAll($where, $options);
+        $copies = $sm->getAll($where, $options, withJoins: false);
         $results = [];
 
         foreach ($copies as $copy) {
