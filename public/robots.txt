@@ -3,4 +3,11 @@ Disallow: /admin/*
 Disallow: /pages/log_*
 Disallow: /pages/pub_*
 Disallow: /pages/adm_*
+Disallow: /*?q=
+Disallow: /*&q=
+Disallow: /*?o=
+Disallow: /*&o=
+Disallow: /*?d=
+Disallow: /*&d=
+Crawl-delay: 5
 Allow: /
