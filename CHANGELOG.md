@@ -4,6 +4,8 @@
 
 ### Améliorations
 
+- La page d'administration d'une commande affiche le compte utilisateur lié à
+  celle-ci, avec un lien vers sa fiche.
 - La notification de mise à jour de Biblys ne s'affiche plus dans
   l'administration que pour les nouvelles versions majeures ou mineures, et non
   plus pour les correctifs.
