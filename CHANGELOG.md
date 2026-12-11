@@ -1,9 +1,11 @@
 # Historique des modifications
 
-## 3.19.0 (DEV)
+## 3.19.0 (11 décembre 2026)
 
 ### Améliorations
 
+- La page d'administration d'une commande affiche le compte utilisateur lié à
+  celle-ci, avec un lien vers sa fiche.
 - La notification de mise à jour de Biblys ne s'affiche plus dans
   l'administration que pour les nouvelles versions majeures ou mineures, et non
   plus pour les correctifs.
@@ -43,19 +45,23 @@
 - La page de connexion a été revue pour distinguer le compte du site et Axys :
   la connexion par e-mail est présentée en premier, et Axys est expliqué dans
   une section séparée, avec un lien « Qu'est-ce que Axys ? ».
+- Les cycles qui partagent la même adresse (créés par d'anciens imports
+  Noosfere) sont fusionnés à la mise à jour, ce qui rétablit l'affichage de tous
+  les livres de la série, et une même adresse ne peut plus être utilisée par
+  deux cycles.
 
 ### Corrections
 
+- La recherche de points relais Mondial Relay ne plante plus lorsqu'aucun point
+  relais n'est trouvé.
+- La caisse n'enregistre plus 1 centime de moins que le montant saisi pour
+  certains paiements.
+- La page d'une commande livrée en point relais s'affiche à nouveau lorsque le
+  service Mondial Relay est injoignable.
 - La recherche et les filtres des listes de livres traitent désormais correctement les apostrophes et les autres caractères spéciaux.
 - La commande `images:clean` ne supprime plus les photos d'exemplaires ni les
   illustrations d'actualités et d'événements encore utilisées, et supprime
   désormais les couvertures, logos et portraits orphelins.
-
-### Maintenance
-
-- L'intégration continue teste désormais les versions des dépendances
-  verrouillées dans `composer.lock`, et non plus les plus récentes disponibles.
-- L'intégration continue exécute désormais les tests JavaScript.
 
 ## 3.18.6 (4 décembre 2026)
 

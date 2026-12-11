@@ -20,6 +20,7 @@ use Biblys\Service\CurrentSite;
 use Model\CountryQuery;
 use Model\ShippingOptionQuery;
 use Model\StockQuery;
+use Model\UserQuery;
 use Propel\Runtime\Exception\PropelException;
 use Repository\PaymentRepository;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -165,34 +166,45 @@ return function (Request $request, UrlGenerator $urlGenerator): Response|Redirec
         $article_list .= '<option value=' . $a["stock_id"] . '>' . $a["article_title"] . ' (' . price($a["stock_selling_price"], 'EUR') . ')</option>';
     }
 
-// Customer
-    /** @noinspection HtmlUnknownAnchorTarget */
-    $customer = '
+    $customer = $cm->get(array('customer_id' => $o['customer_id']));
+    $user = UserQuery::create()->findOneById((int) $o['user_id']);
+
+    $customerId = '';
+    $customerLink = '<a href="#customer">Associer un client</a>';
+    if ($customer) {
+        $customerId = $customer->get('id');
+        $customerName = trim($customer->get('first_name') . ' ' . $customer->get('last_name'));
+        $customerLink = '<a href="/pages/adm_customer?id=' . $customerId . '">' . $customerName . '</a>';
+    }
+    $customerReadonly = $customer ? '' : ' readonly';
+
+    $userId = '';
+    $userLink = 'Aucun compte lié';
+    if ($user) {
+        $userId = $user->getId();
+        $userEmail = htmlspecialchars($user->getEmail());
+        $userLink = '<a href="/admin/users/' . $userId . '">' . $userEmail . '</a>';
+    }
+
+    $customerFieldset = '
     <fieldset>
         <legend>Client</legend>
         <div class="form-group row">
             <label for="customer_id" class="col-sm-3 col-form-label">Client n°</label>
             <div class="col-sm-3">
-                <input type="text" id="customer_id" name="customer_id" class="form-control" readonly>
-                <small class="form-text text-muted"><a href="#customer">Associer un client</a></small>
+                <input type="text" id="customer_id" name="customer_id" class="form-control" value="' . $customerId . '"' . $customerReadonly . '>
+                <small class="form-text text-muted">' . $customerLink . '</small>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="user_account_id" class="col-sm-3 col-form-label">Utilisateur n°</label>
+            <div class="col-sm-3">
+                <input type="text" id="user_account_id" class="form-control" value="' . $userId . '" readonly>
+                <small class="form-text text-muted">' . $userLink . '</small>
             </div>
         </div>
     </fieldset>
-';
-    if ($c = $cm->get(array('customer_id' => $o['customer_id']))) {
-        $customer = '
-        <fieldset>
-            <legend>Client</legend>
-            <div class="form-group row">
-                <label for="customer_id" class="col-sm-3 col-form-label">Client n°</label>
-                <div class="col-sm-3">
-                    <input type="text" id="customer_id" name="customer_id" class="form-control" value="' . $c->get('id') . '">
-                    <small class="form-text text-muted"><a href="/pages/adm_customer?id=' . $c->get('id') . '">' . trim($c->get('first_name') . ' ' . $c->get('last_name')) . '</a></small>
-                </div>
-            </div>
-        </fieldset>
     ';
-    }
 
     $buttons = '<button type="submit" class="btn btn-primary" form="order"><i class="fa fa-save"></i> Enregistrer</button>
         <a href="/pages/adm_order?order_id=' . $order->get('id') . '&delete=1" class="btn btn-warning" data-confirm="Voulez-vous vraiment ANNULER cette ' . $order_type . ' ?"><i class="fa fa-trash-can"></i> Annuler</a>';
@@ -300,7 +312,7 @@ return function (Request $request, UrlGenerator $urlGenerator): Response|Redirec
             </div>
         </fieldset>
 
-        ' . $customer . '
+        ' . $customerFieldset . '
 
         <fieldset>
             <legend>Coordonnées</legend>
