@@ -97,7 +97,7 @@
     "ext-fileinfo": "*",
     "spatie/image": "^3.0",
     "sentry/sentry": "^5.0",
-    "dansmaculotte/mondialrelay-php": "^1.4",
+    "dansmaculotte/mondialrelay-php": "dev-fix/pickup-point-search-crashes as 1.4.4",
     "spomky-labs/aes-key-wrap": "^7.0",
     "matthiasmullie/scrapbook": "^1.5",
     "psr/simple-cache": "^3.0",
@@ -126,6 +126,12 @@
     "allow-plugins": {
       "kylekatarnls/update-helper": true,
       "php-http/discovery": true
+    }
+  },
+  "repositories": {
+    "mondialrelay": {
+      "type": "vcs",
+      "url": "https://github.com/clemlatz/mondialrelay-php"
     }
   }
 }

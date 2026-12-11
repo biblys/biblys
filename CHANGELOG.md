@@ -52,6 +52,8 @@
 
 ### Corrections
 
+- La recherche de points relais Mondial Relay ne plante plus lorsqu'aucun point
+  relais n'est trouvé.
 - La caisse n'enregistre plus 1 centime de moins que le montant saisi pour
   certains paiements.
 - La page d'une commande livrée en point relais s'affiche à nouveau lorsque le
