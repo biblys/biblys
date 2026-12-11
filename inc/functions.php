@@ -20,6 +20,7 @@ use Biblys\Legacy\LegacyCodeHelper;
 use Biblys\Service\Config;
 use Biblys\Service\CurrentSite;
 use Biblys\Service\InvalidSiteIdException;
+use Biblys\Service\SentryOptions;
 use Biblys\Service\Slug\SlugService;
 use Biblys\Service\StringService;
 use JetBrains\PhpStorm\NoReturn;
@@ -72,14 +73,8 @@ if (!file_exists($autoloadFile)) {
 $config = Config::load();
 
 if ($config->get("sentry")) {
-    Sentry\init([
-        "dsn" => $config->get("sentry.dsn"),
-        "traces_sample_rate" => 1.0,
-        "profiles_sample_rate" => 1.0,
-        "environment" => $config->get("environment"),
-        "server_name" => $_SERVER["HTTP_HOST"],
-        "release" => BIBLYS_VERSION,
-    ]);
+    $sentryOptions = SentryOptions::fromConfig($config, $_SERVER["HTTP_HOST"]);
+    Sentry\init($sentryOptions);
 }
 
 $rollbarConfig = $config->get("rollbar");
