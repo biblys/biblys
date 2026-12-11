@@ -733,7 +733,7 @@ class ErrorControllerTest extends TestCase
         $sentryClient = ClientBuilder::create(["dsn" => "https://key@sentry.example.com/1", "default_integrations" => false])
             ->setTransport($sentryTransport)
             ->getClient();
-        SentrySdk::init()->bindClient($sentryClient);
+        SentrySdk::init($sentryClient);
 
         $templateService = Mockery::mock(TemplateService::class);
         $templateService->shouldReceive("renderResponse")->andReturn(new Response("An error occurred"));
@@ -751,7 +751,7 @@ class ErrorControllerTest extends TestCase
         );
 
         // then
-        SentrySdk::getCurrentHub()->getClient()->flush();
+        SentrySdk::getClient()->flush();
         $this->assertCount(1, $sentryTransport->events, "it should send one event to Sentry");
         $exceptions = $sentryTransport->events[0]->getExceptions();
         $this->assertEquals("Order 123 could not be saved", $exceptions[0]->getValue());
