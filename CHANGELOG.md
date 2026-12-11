@@ -52,6 +52,8 @@
 
 ### Corrections
 
+- La caisse n'enregistre plus 1 centime de moins que le montant saisi pour
+  certains paiements.
 - La page d'une commande livrée en point relais s'affiche à nouveau lorsque le
   service Mondial Relay est injoignable.
 - La recherche et les filtres des listes de livres traitent désormais correctement les apostrophes et les autres caractères spéciaux.
