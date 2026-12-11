@@ -41,7 +41,8 @@ return function (
     Config        $config,
     CurrentSite   $currentSiteService,
     ImagesService $imagesService,
-    UrlGenerator  $urlGenerator
+    UrlGenerator  $urlGenerator,
+    ?DeliveryChoice $deliveryChoice = null,
 ): Response {
     $om = new OrderManager();
 
@@ -126,12 +127,12 @@ return function (
             if ($config->isMondialRelayEnabled()) {
                 $content .= '<p></p>';
 
-                $delivery = new DeliveryChoice([
+                $deliveryChoice ??= new DeliveryChoice([
                     "site_id" => $config->get("mondial_relay.code_enseigne"),
                     "site_key" => $config->get("mondial_relay.private_key"),
                 ]);
                 try {
-                    $pickupPoint = $delivery->findPickupPointByCode(
+                    $pickupPoint = $deliveryChoice->findPickupPointByCode(
                         country: $order->getCountry()->getCode(),
                         code: $orderEntity->get("mondial_relay_pickup_point_code")
                     );
@@ -147,6 +148,8 @@ return function (
                     ';
                 } catch (\DansMaCulotte\MondialRelay\Exceptions\Exception) {
                     $content .= '<p>Point Mondial Relay inconnu (n° '.$orderEntity->get("mondial_relay_pickup_point_code").').</p>';
+                } catch (SoapFault) {
+                    $content .= '<p>Le service Mondial Relay est momentanément indisponible. Point relais n° ' . $orderEntity->get("mondial_relay_pickup_point_code") . '.</p>';
                 }
             }
 

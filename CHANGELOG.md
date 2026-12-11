@@ -52,6 +52,8 @@
 
 ### Corrections
 
+- La page d'une commande livrée en point relais s'affiche à nouveau lorsque le
+  service Mondial Relay est injoignable.
 - La recherche et les filtres des listes de livres traitent désormais correctement les apostrophes et les autres caractères spéciaux.
 - La commande `images:clean` ne supprime plus les photos d'exemplaires ni les
   illustrations d'actualités et d'événements encore utilisées, et supprime
