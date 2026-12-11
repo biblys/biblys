@@ -38,7 +38,7 @@ class SentrySpy implements TransportInterface
         ])
             ->setTransport($spy)
             ->getClient();
-        SentrySdk::init()->bindClient($client);
+        SentrySdk::init($client);
 
         return $spy;
     }
@@ -48,7 +48,7 @@ class SentrySpy implements TransportInterface
      */
     public function getReportedExceptionMessages(): array
     {
-        SentrySdk::getCurrentHub()->getClient()?->flush();
+        SentrySdk::getClient()->flush();
 
         $messages = [];
         foreach ($this->events as $event) {
