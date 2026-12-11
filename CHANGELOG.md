@@ -61,12 +61,6 @@
   illustrations d'actualités et d'événements encore utilisées, et supprime
   désormais les couvertures, logos et portraits orphelins.
 
-### Maintenance
-
-- L'intégration continue teste désormais les versions des dépendances
-  verrouillées dans `composer.lock`, et non plus les plus récentes disponibles.
-- L'intégration continue exécute désormais les tests JavaScript.
-
 ## 3.18.6 (4 décembre 2026)
 
 ### Corrections
