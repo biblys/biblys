@@ -96,7 +96,7 @@
     "ext-curl": "*",
     "ext-fileinfo": "*",
     "spatie/image": "^3.0",
-    "sentry/sentry": "^4.9",
+    "sentry/sentry": "^5.0",
     "dansmaculotte/mondialrelay-php": "^1.4",
     "spomky-labs/aes-key-wrap": "^7.0",
     "matthiasmullie/scrapbook": "^1.5",
