@@ -1009,16 +1009,16 @@
         },
         {
             "name": "getbrevo/brevo-php",
-            "version": "6.0.0",
+            "version": "6.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/getbrevo/brevo-php.git",
-                "reference": "bca763842f77608ef6b4336f1f47c9ead9a8fb81"
+                "reference": "781bf1b2463966069e8c5ae93d455c6f4f0c76c7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/getbrevo/brevo-php/zipball/bca763842f77608ef6b4336f1f47c9ead9a8fb81",
-                "reference": "bca763842f77608ef6b4336f1f47c9ead9a8fb81",
+                "url": "https://api.github.com/repos/getbrevo/brevo-php/zipball/781bf1b2463966069e8c5ae93d455c6f4f0c76c7",
+                "reference": "781bf1b2463966069e8c5ae93d455c6f4f0c76c7",
                 "shasum": ""
             },
             "require": {
@@ -1056,9 +1056,10 @@
             ],
             "support": {
                 "issues": "https://github.com/getbrevo/brevo-php/issues",
-                "source": "https://github.com/getbrevo/brevo-php/tree/v6.0.0"
+                "source": "https://github.com/getbrevo/brevo-php/tree/v6.1.0"
             },
-            "time": "2026-10-13T16:47:42+00:00"
+            "time": "2026-12-14T11:02:11+00:00",
+            "published-time": "2026-12-14T11:02:51+00:00"
         },
         {
             "name": "google/recaptcha",
@@ -3224,7 +3225,8 @@
                 "issues": "https://github.com/php-http/discovery/issues",
                 "source": "https://github.com/php-http/discovery/tree/1.20.0"
             },
-            "time": "2024-10-02T11:20:13+00:00"
+            "time": "2024-10-02T11:20:13+00:00",
+            "published-time": "2024-10-02T11:21:00+00:00"
         },
         {
             "name": "php-http/multipart-stream-builder",
@@ -3280,7 +3282,8 @@
                 "issues": "https://github.com/php-http/multipart-stream-builder/issues",
                 "source": "https://github.com/php-http/multipart-stream-builder/tree/1.4.2"
             },
-            "time": "2024-09-04T13:22:54+00:00"
+            "time": "2024-09-04T13:22:54+00:00",
+            "published-time": "2024-09-04T13:23:14+00:00"
         },
         {
             "name": "php-jsonpointer/php-jsonpointer",
@@ -3666,7 +3669,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-client"
             },
-            "time": "2023-09-23T14:17:50+00:00"
+            "time": "2023-09-23T14:17:50+00:00",
+            "published-time": "2023-09-23T14:18:12+00:00"
         },
         {
             "name": "psr/http-factory",
@@ -3721,7 +3725,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-factory"
             },
-            "time": "2024-04-15T12:06:14+00:00"
+            "time": "2024-04-15T12:06:14+00:00",
+            "published-time": "2024-05-10T07:32:19+00:00"
         },
         {
             "name": "psr/http-message",
@@ -3774,7 +3779,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:54:51+00:00"
+            "time": "2023-04-04T09:54:51+00:00",
+            "published-time": "2023-04-04T09:55:35+00:00"
         },
         {
             "name": "psr/http-server-handler",
@@ -11628,5 +11634,5 @@
     "platform-overrides": {
         "php": "8.2.36"
     },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }
