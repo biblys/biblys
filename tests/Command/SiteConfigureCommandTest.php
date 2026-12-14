@@ -88,9 +88,11 @@ class SiteConfigureCommandTest extends TestCase
         $commandTester->execute([]);
 
         // then
+        $display = $commandTester->getDisplay();
+        $unwrappedDisplay = preg_replace("/\s+/", " ", $display);
         $this->assertStringContainsString(
             "L'URL example.org n'est pas valide. L'URL avoir la forme https://example.org.",
-            $commandTester->getDisplay()
+            $unwrappedDisplay
         );
         $this->assertEquals(Command::SUCCESS, $commandTester->getStatusCode());
     }
