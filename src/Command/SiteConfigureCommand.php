@@ -74,7 +74,7 @@ class SiteConfigureCommand extends Command
             do {
                 $url = $io->ask("Adresse URL du site (par ex. https://paronymie.fr)", $url);
                 if (!filter_var($url, FILTER_VALIDATE_URL)) {
-                    $io->error("L'URL $url n'est pas valide. L'URL avoir la forme https://example.org.");
+                    $io->error("L'URL $url n'est pas valide. L'URL doit avoir la forme https://example.org.");
                     continue;
                 }
                 $urlIsValid = true;
@@ -83,7 +83,7 @@ class SiteConfigureCommand extends Command
             do {
                 $email = $io->ask("Adresse de contact (par ex. contact@paronymie.fr)", $email);
                 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    $io->error("L'adresse e-mail $email n'est pas valide. L'adresse avoir la forme contact@example.org.");
+                    $io->error("L'adresse e-mail $email n'est pas valide. L'adresse doit avoir la forme contact@example.org.");
                     continue;
                 }
                 $emailIsValid = true;

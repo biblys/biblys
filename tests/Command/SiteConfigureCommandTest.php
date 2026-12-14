@@ -91,7 +91,36 @@ class SiteConfigureCommandTest extends TestCase
         $display = $commandTester->getDisplay();
         $unwrappedDisplay = preg_replace("/\s+/", " ", $display);
         $this->assertStringContainsString(
-            "L'URL example.org n'est pas valide. L'URL avoir la forme https://example.org.",
+            "L'URL example.org n'est pas valide. L'URL doit avoir la forme https://example.org.",
+            $unwrappedDisplay
+        );
+        $this->assertEquals(Command::SUCCESS, $commandTester->getStatusCode());
+    }
+
+    /**
+     * @throws PropelException
+     */
+    public function testExecuteShowsErrorIfEmailIsInvalid(): void
+    {
+        // given
+        $command = new SiteConfigureCommand();
+        $commandTester = new CommandTester($command);
+        $commandTester->setInputs([
+            "Éditions Example",
+            "https://example.org",
+            "example.org",
+            "contact@example.org",
+            "yes",
+        ]);
+
+        // when
+        $commandTester->execute([]);
+
+        // then
+        $display = $commandTester->getDisplay();
+        $unwrappedDisplay = preg_replace("/\s+/", " ", $display);
+        $this->assertStringContainsString(
+            "L'adresse e-mail example.org n'est pas valide. L'adresse doit avoir la forme contact@example.org.",
             $unwrappedDisplay
         );
         $this->assertEquals(Command::SUCCESS, $commandTester->getStatusCode());
