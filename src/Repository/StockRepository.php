@@ -88,6 +88,10 @@ class StockRepository
     }
 
     /**
+     * Part of the public API used by themes: do not remove or change its
+     * signature without a deprecation period.
+     *
+     * @api
      * @return \Model\Stock[]
      * @throws PropelException
      */
