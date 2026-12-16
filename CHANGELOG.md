@@ -1,5 +1,13 @@
 # Historique des modifications
 
+## 3.19.1 (16 décembre 2026)
+
+### Corrections
+
+- La méthode `StockRepository::getAvailableUsedItemsFor()`, supprimée en 3.19.0,
+  est rétablie : les thèmes qui l'utilisaient pour lister les exemplaires
+  d'occasion d'un article n'affichaient plus les fiches livres.
+
 ## 3.19.0 (11 décembre 2026)
 
 ### Améliorations
