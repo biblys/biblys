@@ -18,7 +18,7 @@
 
 namespace Biblys\Service;
 
-use InvalidArgumentException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 class Pagination
 {
@@ -33,7 +33,7 @@ class Pagination
     public function __construct($currentPageIndex, $itemCount, $limit = 10)
     {
         if ($currentPageIndex < 0) {
-            throw new InvalidArgumentException("Page number cannot be less than 0");
+            throw new BadRequestHttpException("Page number cannot be less than 0");
         }
 
         $this->currentPageIndex = $currentPageIndex;

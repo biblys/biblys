@@ -23,6 +23,7 @@
 namespace Biblys\Service;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 require_once __DIR__ . "/../../setUp.php";
 
@@ -47,7 +48,7 @@ class PaginationTest extends TestCase
     public function testCreateWithInvalidPageNumber()
     {
         // then
-        $this->expectException("InvalidArgumentException");
+        $this->expectException(BadRequestHttpException::class);
         $this->expectExceptionMessage("Page number cannot be less than 0");
 
         // when
