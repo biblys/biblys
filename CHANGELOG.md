@@ -14,8 +14,8 @@
 - À la caisse, ajouter au panier un exemplaire indisponible affiche désormais
   un message clair au lieu de provoquer une erreur 500.
 - Lors d'une inscription à la lettre d'information, une adresse refusée comme
-  invalide par Listmonk affiche désormais un message à la personne qui
-  s'inscrit au lieu de provoquer une erreur 500.
+  invalide par Listmonk ou par Brevo affiche désormais un message à la personne
+  qui s'inscrit au lieu de provoquer une erreur 500.
 
 ## 3.19.0 (11 décembre 2026)
 

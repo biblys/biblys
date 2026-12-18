@@ -19,6 +19,7 @@
 namespace Biblys\Service\MailingList;
 
 use Biblys\Service\Config;
+use Biblys\Service\MailingList\Exception\InvalidEmailAddressException;
 use Brevo\Contacts\ContactsClientInterface;
 use Brevo\Contacts\Types\GetContactInfoResponse;
 use Brevo\Contacts\Types\GetListResponse;
@@ -178,6 +179,38 @@ class BrevoMailingListTest extends TestCase
 
         // when
         $this->brevoMailingList->addContact("new@example.com");
+    }
+
+    public function testAddContactRejectsAnAddressRefusedByBrevo()
+    {
+        // given
+        $this->client->method("getContactInfo")
+            ->willThrowException(new BrevoApiException("Not Found", 404, null));
+        $this->client->method("createContact")
+            ->willThrowException(new BrevoApiException("Bad Request", 400, null));
+        $this->client->expects($this->never())->method("addContactToList");
+
+        // then
+        $this->expectException(InvalidEmailAddressException::class);
+        $this->expectExceptionMessage("L'adresse jean@example n'est pas valide.");
+
+        // when
+        $this->brevoMailingList->addContact("jean@example");
+    }
+
+    public function testAddContactKeepsOtherBrevoErrorsUnchanged()
+    {
+        // given
+        $this->client->method("getContactInfo")
+            ->willThrowException(new BrevoApiException("Not Found", 404, null));
+        $this->client->method("createContact")
+            ->willThrowException(new BrevoApiException("Unauthorized", 401, null));
+
+        // then
+        $this->expectException(BrevoApiException::class);
+
+        // when
+        $this->brevoMailingList->addContact("jean@example.org");
     }
 
     public function testAddContactDoesNotAddIfAlreadyInList()
