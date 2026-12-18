@@ -17,6 +17,7 @@
 
 
 use Biblys\Service\CurrentSite;
+use Biblys\Service\Mailer;
 use Model\CountryQuery;
 use Model\ShippingOptionQuery;
 use Model\StockQuery;
@@ -34,7 +35,7 @@ use Usecase\CancelOrderUsecase;
 /**
  * @throws PropelException
  */
-return function (Request $request, UrlGenerator $urlGenerator): Response|RedirectResponse
+return function (Request $request, UrlGenerator $urlGenerator, Mailer $mailer): Response|RedirectResponse
 {
     $cm = new CustomerManager();
     $om = new OrderManager();
@@ -96,7 +97,7 @@ return function (Request $request, UrlGenerator $urlGenerator): Response|Redirec
 // Delete order
     if ($request->query->get('delete', false)) {
         try {
-            $cancelOrderUsecase = new CancelOrderUsecase(new PaymentRepository());
+            $cancelOrderUsecase = new CancelOrderUsecase(new PaymentRepository(), $mailer);
             $cancelOrderUsecase->execute($order->get('id'));
             return new RedirectResponse("/pages/adm_order?deleted={$order->get("id")}");
         } catch (BusinessRuleException $e) {

@@ -49,7 +49,8 @@ class CancelOrderUsecaseTest extends TestCase
         // given
         $order = ModelFactory::createOrder();
         ModelFactory::createPayment(order: $order, amount: 1500);
-        $usecase = new CancelOrderUsecase(new PaymentRepository());
+        $mailer = $this->createMock(Mailer::class);
+        $usecase = new CancelOrderUsecase(new PaymentRepository(), $mailer);
 
         // then
         $this->expectException(BusinessRuleException::class);
@@ -67,7 +68,8 @@ class CancelOrderUsecaseTest extends TestCase
     {
         // given
         $order = ModelFactory::createOrder();
-        $usecase = new CancelOrderUsecase(new PaymentRepository());
+        $mailer = $this->createMock(Mailer::class);
+        $usecase = new CancelOrderUsecase(new PaymentRepository(), $mailer);
 
         // when
         $usecase->execute($order->getId());

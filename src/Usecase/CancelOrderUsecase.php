@@ -36,7 +36,7 @@ class CancelOrderUsecase
 {
     public function __construct(
         private readonly PaymentRepository $paymentRepository,
-        private readonly ?Mailer $mailer = null,
+        private readonly Mailer $mailer,
         private readonly LoggerService $loggerService = new LoggerService(),
     )
     {
@@ -125,7 +125,6 @@ class CancelOrderUsecase
             </html>
         ';
 
-        $mailer = $this->mailer ?? new Mailer(LegacyCodeHelper::getGlobalConfig(ignoreDeprecation: true));
-        $mailer->send($legacyOrder->get('email'), $subject, $message);
+        $this->mailer->send($legacyOrder->get('email'), $subject, $message);
     }
 }

@@ -311,6 +311,11 @@ class OrderControllerTest extends TestCase
         $currentUser->shouldReceive("authAdmin")->once()->andReturn();
         $templateService = Mockery::mock(TemplateService::class);
         $mailer = Mockery::mock(Mailer::class);
+        $mailer->shouldReceive("send")->once()->with(
+            $order->getEmail(),
+            "Commande n° {$order->getId()} annulée",
+            Mockery::type("string"),
+        );
 
         // when
         $response = $controller->updateAction(
