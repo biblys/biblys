@@ -28,7 +28,6 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException as NotFoundException;
 use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
@@ -67,9 +66,6 @@ class PostCategoryController extends Controller
 
         // Pagination
         $pageNumber = (int) $request->query->get("p", 0);
-        if ($pageNumber < 0) {
-            throw new BadRequestHttpException("Page number must be a positive integer");
-        }
 
         $totalPostCount = $pm->count($queryParams);
         $pagination = new Pagination($pageNumber, $totalPostCount, 10);

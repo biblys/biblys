@@ -74,9 +74,6 @@ class PublisherController extends Controller
         $pm = new PublisherManager();
 
         $pageNumber = (int)$request->query->get("p", 0);
-        if ($pageNumber < 0) {
-            throw new BadRequestHttpException("Page number must be a positive integer");
-        }
 
         $totalCount = $pm->count();
         $limit = $currentSite->getOption('publisher_per_page') ? $currentSite->getOption('publisher_per_page') : 100;

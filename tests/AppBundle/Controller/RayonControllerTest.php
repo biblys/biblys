@@ -81,7 +81,7 @@ class RayonControllerTest extends TestCase
     {
         // then
         $this->expectException("Symfony\Component\HttpKernel\Exception\BadRequestHttpException");
-        $this->expectExceptionMessage("Page number must be a positive integer");
+        $this->expectExceptionMessage("Page number cannot be less than 0");
 
         // given
         $rayon = EntityFactory::createRayon();
