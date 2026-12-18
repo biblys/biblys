@@ -19,7 +19,9 @@
 namespace Biblys\Service\MailingList;
 
 use Biblys\Service\Config;
+use Biblys\Service\MailingList\Exception\InvalidEmailAddressException;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\GuzzleException;
 
 class ListmonkMailingList implements MailingListInterface
@@ -27,9 +29,9 @@ class ListmonkMailingList implements MailingListInterface
     private readonly Client $client;
     private string $source = "Listmonk";
 
-    public function __construct(private readonly Config $config)
+    public function __construct(private readonly Config $config, ?Client $client = null)
     {
-        $this->client = new Client([
+        $this->client = $client ?? new Client([
             'base_uri' => rtrim($config->get("mailing.base_url"), '/') . '/',
             'auth' => [
                 $config->get("mailing.username"),
@@ -114,6 +116,7 @@ class ListmonkMailingList implements MailingListInterface
 
     /**
      * @throws GuzzleException
+     * @throws InvalidEmailAddressException
      */
     public function addContact(string $emailAddress, bool $force = false): void
     {
@@ -121,15 +124,27 @@ class ListmonkMailingList implements MailingListInterface
         $listId = (int) $this->config->get("mailing.list_id");
 
         if ($subscriber === null) {
-            $this->client->post("api/subscribers", [
-                'json' => [
-                    'email' => $emailAddress,
-                    'name' => '',
-                    'status' => 'enabled',
-                    'lists' => [$listId],
-                    'preconfirm_subscriptions' => true,
-                ],
-            ]);
+            try {
+                $this->client->post("api/subscribers", [
+                    'json' => [
+                        'email' => $emailAddress,
+                        'name' => '',
+                        'status' => 'enabled',
+                        'lists' => [$listId],
+                        'preconfirm_subscriptions' => true,
+                    ],
+                ]);
+            } catch (ClientException $exception) {
+                $isBadRequest = $exception->getResponse()->getStatusCode() === 400;
+                if ($isBadRequest) {
+                    throw new InvalidEmailAddressException(
+                        "L'adresse $emailAddress n'est pas valide.",
+                        previous: $exception,
+                    );
+                }
+
+                throw $exception;
+            }
             return;
         }
 
