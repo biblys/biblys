@@ -275,7 +275,7 @@ class CartManager extends EntityManager
 
         // If stock is not available
         if (!$stock->isAvailable()) {
-            throw new Exception('Exemplaire ' . $stock->get('id') . ' indisponible.');
+            throw new CannotAddStockItemToCartException('Exemplaire ' . $stock->get('id') . ' indisponible.');
         }
 
         $weight_required = $globalSite->getOpt('weight_required');

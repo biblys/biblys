@@ -11,6 +11,8 @@
   casse plus les infobulles des boutons d'envie et d'alerte.
 - Un numéro de page négatif ou démesuré dans l'adresse d'une liste paginée
   renvoie désormais une erreur 400 au lieu d'une erreur 500.
+- À la caisse, ajouter au panier un exemplaire indisponible affiche désormais
+  un message clair au lieu de provoquer une erreur 500.
 
 ## 3.19.0 (11 décembre 2026)
 
