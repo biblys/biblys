@@ -19,6 +19,9 @@
 - L'annulation d'une commande est désormais enregistrée même si l'e-mail
   d'annulation ne peut pas être envoyé. Auparavant, une panne du service
   d'envoi laissait la commande vidée de ses livres mais non annulée.
+- Marquer une commande comme expédiée ne provoque plus d'erreur quand l'e-mail
+  d'expédition ne peut pas être envoyé : l'expédition est enregistrée et
+  l'échec est consigné dans les journaux.
 
 ## 3.19.0 (11 décembre 2026)
 

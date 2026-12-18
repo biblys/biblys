@@ -19,7 +19,9 @@
 namespace Usecase;
 
 use Biblys\Exception\InvalidEmailAddressException;
+use Biblys\Exception\UnreachableExternalServiceException;
 use Biblys\Service\CurrentSite;
+use Biblys\Service\LoggerService;
 use Biblys\Service\Mailer;
 use Biblys\Service\TemplateService;
 use DateTime;
@@ -37,15 +39,14 @@ readonly class MarkOrderAsShippedUsecase
         private CurrentSite     $currentSite,
         private TemplateService $templateService,
         private Mailer          $mailer,
+        private LoggerService   $loggerService = new LoggerService(),
     )
     {
 
     }
 
     /**
-     * @throws InvalidEmailAddressException
      * @throws PropelException
-     * @throws TransportExceptionInterface
      * @throws LoaderError
      * @throws RuntimeError
      * @throws SyntaxError
@@ -84,10 +85,19 @@ readonly class MarkOrderAsShippedUsecase
             ]
         );
 
-        $this->mailer->send(
-            to: $order->getEmail(),
-            subject: $mailSubject,
-            body: $body,
-        );
+        // The order is shipped whether or not the shipping email can be sent
+        try {
+            $this->mailer->send(
+                to: $order->getEmail(),
+                subject: $mailSubject,
+                body: $body,
+            );
+        } catch (UnreachableExternalServiceException|InvalidEmailAddressException|TransportExceptionInterface $exception) {
+            $this->loggerService->log(
+                logger: "errors",
+                level: "ERROR",
+                message: "Order {$order->getId()} was marked as shipped but its shipping email could not be sent: " . $exception->getMessage(),
+            );
+        }
     }
 }

@@ -19,7 +19,9 @@
 namespace Usecase;
 
 use Biblys\Exception\InvalidEmailAddressException;
+use Biblys\Exception\UnreachableExternalServiceException;
 use Biblys\Service\CurrentSite;
+use Biblys\Service\LoggerService;
 use Biblys\Service\Mailer;
 use Biblys\Test\Helpers;
 use Biblys\Test\ModelFactory;
@@ -100,6 +102,42 @@ class MarkOrderAsShippedUsecaseTest extends TestCase
         $order->reload();
         $this->assertNotNull($order->getShippingDate());
         $this->assertNull($order->getTrackNumber());
+    }
+
+    /**
+     * @throws Exception
+     * @throws PropelException
+     * @throws InvalidEmailAddressException
+     * @throws TransportExceptionInterface
+     * @throws \Exception
+     */
+    public function testExecuteWhenShippedEmailCannotBeSent()
+    {
+        // given
+        $shipping = ModelFactory::createShippingOption();
+        $order = ModelFactory::createOrder(shippingOption: $shipping, email: "customer@paronymie.fr");
+        $site = ModelFactory::createSite(domain: "paronymie-expeditions.fr");
+
+        $currentSite = Mockery::mock(CurrentSite::class);
+        $currentSite->expects("getSite")->andReturn($site);
+        $currentSite->expects("getOption")->with("shipped_mail_subject")->andReturn(null);
+        $currentSite->expects("getOption")->with("shipped_mail_message")->andReturn(null);
+        $mailer = $this->createMock(Mailer::class);
+        $mailer->method("send")->willThrowException(
+            new UnreachableExternalServiceException("Le service d'envoi d'emails est injoignable.")
+        );
+        $loggerService = $this->createMock(LoggerService::class);
+        $loggerService->expects($this->once())->method("log")->with("errors", "ERROR");
+        $templateService = Helpers::getTemplateService();
+        $usecase = new MarkOrderAsShippedUsecase($currentSite, $templateService, $mailer, $loggerService);
+
+        // when
+        $usecase->execute($order, trackingNumber: "TRACK123");
+
+        // then
+        $order->reload();
+        $this->assertNotNull($order->getShippingDate(), "order is marked as shipped despite the mail failure");
+        $this->assertEquals("TRACK123", $order->getTrackNumber());
     }
 
     /**
