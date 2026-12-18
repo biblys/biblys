@@ -18,6 +18,9 @@
 
 namespace Usecase;
 
+use Biblys\Exception\UnreachableExternalServiceException;
+use Biblys\Service\LoggerService;
+use Biblys\Service\Mailer;
 use Biblys\Test\ModelFactory;
 use Model\OrderQuery;
 use Model\PaymentQuery;
@@ -72,5 +75,36 @@ class CancelOrderUsecaseTest extends TestCase
         // then
         $order->reload();
         $this->assertNotNull($order->getCancelDate());
+    }
+
+    /**
+     * @throws PropelException
+     * @throws BusinessRuleException
+     */
+    public function testCancelsOrderWhenCancellationEmailCannotBeSent(): void
+    {
+        // given
+        $order = ModelFactory::createOrder();
+        $mailer = $this->createMock(Mailer::class);
+        $mailer->method("send")->willThrowException(
+            new UnreachableExternalServiceException("Le service d'envoi d'emails est injoignable.")
+        );
+        $loggerService = $this->createMock(LoggerService::class);
+        $loggerService->expects($this->once())->method("log")->with("errors", "ERROR");
+        $usecase = new CancelOrderUsecase(
+            paymentRepository: new PaymentRepository(),
+            mailer: $mailer,
+            loggerService: $loggerService,
+        );
+
+        // when
+        $usecase->execute($order->getId());
+
+        // then
+        $order->reload();
+        $this->assertNotNull(
+            $order->getCancelDate(),
+            "order is cancelled despite the mail failure"
+        );
     }
 }

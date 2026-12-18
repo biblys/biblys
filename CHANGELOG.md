@@ -16,6 +16,9 @@
 - Lors d'une inscription à la lettre d'information, une adresse refusée comme
   invalide par Listmonk ou par Brevo affiche désormais un message à la personne
   qui s'inscrit au lieu de provoquer une erreur 500.
+- L'annulation d'une commande est désormais enregistrée même si l'e-mail
+  d'annulation ne peut pas être envoyé. Auparavant, une panne du service
+  d'envoi laissait la commande vidée de ses livres mais non annulée.
 
 ## 3.19.0 (11 décembre 2026)
 

@@ -18,7 +18,10 @@
 
 namespace Usecase;
 
+use Biblys\Exception\InvalidEmailAddressException;
+use Biblys\Exception\UnreachableExternalServiceException;
 use Biblys\Legacy\LegacyCodeHelper;
+use Biblys\Service\LoggerService;
 use Biblys\Service\Mailer;
 use DateTime;
 use Model\OrderQuery;
@@ -27,10 +30,15 @@ use OrderManager;
 use Propel\Runtime\Exception\PropelException;
 use Repository\PaymentRepository;
 use StockManager;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class CancelOrderUsecase
 {
-    public function __construct(private readonly PaymentRepository $paymentRepository)
+    public function __construct(
+        private readonly PaymentRepository $paymentRepository,
+        private readonly ?Mailer $mailer = null,
+        private readonly LoggerService $loggerService = new LoggerService(),
+    )
     {
     }
 
@@ -68,10 +76,19 @@ class CancelOrderUsecase
         }
         $om->updateFromStock($legacyOrder);
 
-        $this->_sendCancellationMail($legacyOrder, $removedArticles);
-
         $order->setCancelDate(new DateTime());
         $order->save();
+
+        // The order is cancelled whether or not the cancellation email can be sent
+        try {
+            $this->_sendCancellationMail($legacyOrder, $removedArticles);
+        } catch (UnreachableExternalServiceException|InvalidEmailAddressException|TransportExceptionInterface $exception) {
+            $this->loggerService->log(
+                logger: "errors",
+                level: "ERROR",
+                message: "Order $orderId was cancelled but its cancellation email could not be sent: " . $exception->getMessage(),
+            );
+        }
     }
 
     private function _sendCancellationMail(Order $legacyOrder, array $removedArticles): void
@@ -108,7 +125,7 @@ class CancelOrderUsecase
             </html>
         ';
 
-        $mailer = new Mailer(LegacyCodeHelper::getGlobalConfig(ignoreDeprecation: true));
+        $mailer = $this->mailer ?? new Mailer(LegacyCodeHelper::getGlobalConfig(ignoreDeprecation: true));
         $mailer->send($legacyOrder->get('email'), $subject, $message);
     }
 }
