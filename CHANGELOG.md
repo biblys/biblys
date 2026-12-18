@@ -9,8 +9,8 @@
   d'occasion d'un article n'affichaient plus les fiches livres.
 - Dans les listes de livres, un titre contenant des guillemets ou du HTML ne
   casse plus les infobulles des boutons d'envie et d'alerte.
-- Un numéro de page négatif dans l'adresse d'une liste paginée renvoie
-  désormais une erreur 400 au lieu d'une erreur 500.
+- Un numéro de page négatif ou démesuré dans l'adresse d'une liste paginée
+  renvoie désormais une erreur 400 au lieu d'une erreur 500.
 
 ## 3.19.0 (11 décembre 2026)
 

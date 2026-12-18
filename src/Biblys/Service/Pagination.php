@@ -36,6 +36,11 @@ class Pagination
             throw new BadRequestHttpException("Page number cannot be less than 0");
         }
 
+        $largestPageIndex = intdiv(PHP_INT_MAX - 1, $limit);
+        if ($currentPageIndex > $largestPageIndex) {
+            throw new BadRequestHttpException("Page number is too large");
+        }
+
         $this->currentPageIndex = $currentPageIndex;
         $this->currentPageNumber = $currentPageIndex + 1;
         $this->itemCount = $itemCount;
