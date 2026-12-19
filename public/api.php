@@ -16,10 +16,10 @@
  */
 
 
-ini_set('display_errors', 'On');
-error_reporting(E_ALL);
+ini_set('display_errors', 'Off');
 
 use Biblys\Service\Config;
+use Biblys\Service\ErrorDisplayService;
 use Framework\RouteLoader;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +31,7 @@ require_once __DIR__."/../vendor/autoload.php";
 require_once __DIR__."/../inc/constants.php";
 
 $config = Config::load();
+ErrorDisplayService::configureFor($config->get("environment"));
 Biblys\Database\Connection::initPropel($config);
 
 $routes = RouteLoader::load();
