@@ -1,5 +1,11 @@
 # Historique des modifications
 
+## 3.19.2 (18 décembre 2026)
+
+### Corrections
+
+- Améliorer l'affichage des erreurs dans l'environnement de développement
+
 ## 3.19.1 (16 décembre 2026)
 
 ### Corrections
