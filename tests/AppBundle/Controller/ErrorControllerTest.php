@@ -934,7 +934,8 @@ class ErrorControllerTest extends TestCase
         );
         $this->assertEquals("application/json", $response->headers->get("Content-Type"));
         $json = json_decode($response->getContent(), true);
-        $this->assertEquals("An error occurred", $json["error"]["message"]);
+        $this->assertEquals("An internal error occurred.", $json["error"]["message"]);
+        $this->assertStringNotContainsString("An error occurred", $response->getContent());
         $this->assertArrayNotHasKey("exception", $json["error"]);
         $this->assertArrayNotHasKey("file", $json["error"]);
         $this->assertArrayNotHasKey("line", $json["error"]);

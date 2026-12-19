@@ -341,10 +341,15 @@ class ErrorController extends Controller
 
     private function _toJsonErrorResponse(Exception $exception, int $statusCode): JsonResponse
     {
-        $error = [];
-        $error["message"] = $exception->getMessage();
+        $isDev = $this->config->get("environment") === "dev";
+        $isServerError = $statusCode >= 500;
 
-        if ($this->config->get("environment") === "dev") {
+        $error = [];
+        $error["message"] = $isServerError && !$isDev
+            ? "An internal error occurred."
+            : $exception->getMessage();
+
+        if ($isDev) {
             $error["exception"] = get_class($exception);
             $error["file"] = $exception->getFile();
             $error["line"] = $exception->getLine();
