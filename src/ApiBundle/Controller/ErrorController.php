@@ -18,6 +18,7 @@
 
 namespace ApiBundle\Controller;
 
+use Biblys\Service\Config;
 use Exception;
 use Framework\Controller;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,17 +28,25 @@ use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 class ErrorController extends Controller
 {
-    public function exception(Exception $exception): JsonResponse
+    public function exception(Exception $exception, Config $config): JsonResponse
     {
-        return new JsonResponse([
-            "error" => [
-                "exception" => get_class($exception),
-                "message" => $exception->getMessage(),
-                "file" => $exception->getFile(),
-                "line" => $exception->getLine(),
-                "trace" => $exception->getTrace(),
-            ]
-        ], $this->_getStatusForException($exception));
+        $statusCode = $this->_getStatusForException($exception);
+        $isDev = $config->get("environment") === "dev";
+        $isServerError = $statusCode >= 500;
+
+        $error = [];
+        $error["message"] = $isServerError && !$isDev
+            ? "An internal error occurred."
+            : $exception->getMessage();
+
+        if ($isDev) {
+            $error["exception"] = get_class($exception);
+            $error["file"] = $exception->getFile();
+            $error["line"] = $exception->getLine();
+            $error["trace"] = $exception->getTrace();
+        }
+
+        return new JsonResponse(["error" => $error], $statusCode);
     }
 
     private function _getStatusForException(Exception $exception): int
