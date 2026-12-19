@@ -19,6 +19,7 @@
 use Biblys\Legacy\LegacyCodeHelper;
 use Biblys\Service\Config;
 use Biblys\Service\CurrentSite;
+use Biblys\Service\ErrorDisplayService;
 use Biblys\Service\InvalidSiteIdException;
 use Biblys\Service\SentryOptions;
 use Biblys\Service\Slug\SlugService;
@@ -30,9 +31,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-// Default error level
-ini_set('display_errors', 'On');
-error_reporting(E_ALL);
+// Hide errors until the environment is known (see ErrorDisplayService below)
+ini_set('display_errors', 'Off');
 
 // Catch trigger_error calls and turn them into exceptions
 // to ensure execution is stopped until they are all replaced
@@ -71,6 +71,7 @@ if (!file_exists($autoloadFile)) {
 }
 
 $config = Config::load();
+ErrorDisplayService::configureFor($config->get("environment"));
 
 if ($config->get("sentry")) {
     $sentryOptions = SentryOptions::fromConfig($config, $_SERVER["HTTP_HOST"]);
