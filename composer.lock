@@ -1010,16 +1010,16 @@
         },
         {
             "name": "getbrevo/brevo-php",
-            "version": "6.1.0",
+            "version": "6.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/getbrevo/brevo-php.git",
-                "reference": "781bf1b2463966069e8c5ae93d455c6f4f0c76c7"
+                "reference": "3cbd4402ee9a9cac3f2466d233255679cb92ce67"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/getbrevo/brevo-php/zipball/781bf1b2463966069e8c5ae93d455c6f4f0c76c7",
-                "reference": "781bf1b2463966069e8c5ae93d455c6f4f0c76c7",
+                "url": "https://api.github.com/repos/getbrevo/brevo-php/zipball/3cbd4402ee9a9cac3f2466d233255679cb92ce67",
+                "reference": "3cbd4402ee9a9cac3f2466d233255679cb92ce67",
                 "shasum": ""
             },
             "require": {
@@ -1057,10 +1057,10 @@
             ],
             "support": {
                 "issues": "https://github.com/getbrevo/brevo-php/issues",
-                "source": "https://github.com/getbrevo/brevo-php/tree/v6.1.0"
+                "source": "https://github.com/getbrevo/brevo-php/tree/v6.2.0"
             },
-            "time": "2026-12-14T11:02:11+00:00",
-            "published-time": "2026-12-14T11:02:51+00:00"
+            "time": "2026-12-18T09:15:39+00:00",
+            "published-time": "2026-12-18T09:16:13+00:00"
         },
         {
             "name": "google/recaptcha",
