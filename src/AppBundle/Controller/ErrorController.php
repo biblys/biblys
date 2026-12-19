@@ -277,6 +277,7 @@ class ErrorController extends Controller
             "exception" => $exception,
             "exceptionClass" => get_class($exception),
             "previousExceptions" => $previousExceptions,
+            "showDetails" => $this->config->get("environment") === "dev",
         ]);
         $response->setStatusCode(500);
 
