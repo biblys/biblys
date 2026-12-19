@@ -681,8 +681,10 @@ class ErrorControllerTest extends TestCase
         $templateService
             ->shouldReceive("renderResponse")
             ->once()
+            ->withArgs(fn(string $template, array $context) => $context["showDetails"] === false)
             ->andReturn(new Response("An error occurred"));
         $config = Mockery::mock(Config::class);
+        $config->shouldReceive("get")->with("environment")->andReturn("prod");
         $currentUrlService = Mockery::mock(CurrentUrlService::class);
         $session = Mockery::mock(Session::class);
 
@@ -705,6 +707,41 @@ class ErrorControllerTest extends TestCase
             "it should response with HTTP status 500"
         );
         $this->assertStringContainsString("An error occurred", $response->getContent());
+    }
+
+    /**
+     * @throws LoaderError
+     * @throws PropelException
+     * @throws RuntimeError
+     * @throws SyntaxError
+     */
+    public function testHandleServerErrorShowsDetailsInDevEnvironment()
+    {
+        // given
+        $controller = new ErrorController();
+        $templateService = Mockery::mock(TemplateService::class);
+        $templateService
+            ->shouldReceive("renderResponse")
+            ->once()
+            ->withArgs(fn(string $template, array $context) => $context["showDetails"] === true)
+            ->andReturn(new Response("An error occurred"));
+        $config = Mockery::mock(Config::class);
+        $config->shouldReceive("get")->with("environment")->andReturn("dev");
+
+        // when
+        $response = $controller->exception(
+            new Request(),
+            $config,
+            Mockery::mock(CurrentSite::class),
+            Mockery::mock(CurrentUrlService::class),
+            Mockery::mock(UrlGenerator::class),
+            Mockery::mock(Session::class),
+            $templateService,
+            new Exception("An error occurred"),
+        );
+
+        // then
+        $this->assertEquals(500, $response->getStatusCode());
     }
 
     /**
@@ -738,10 +775,13 @@ class ErrorControllerTest extends TestCase
         $templateService = Mockery::mock(TemplateService::class);
         $templateService->shouldReceive("renderResponse")->andReturn(new Response("An error occurred"));
 
+        $config = Mockery::mock(Config::class);
+        $config->shouldReceive("get")->with("environment")->andReturn("prod");
+
         // when
         (new ErrorController())->exception(
             new Request(),
-            Mockery::mock(Config::class),
+            $config,
             Mockery::mock(CurrentSite::class),
             Mockery::mock(CurrentUrlService::class),
             Mockery::mock(UrlGenerator::class),
@@ -779,10 +819,13 @@ class ErrorControllerTest extends TestCase
         } catch (Exception $exception) {
         }
 
+        $config = Mockery::mock(Config::class);
+        $config->shouldReceive("get")->with("environment")->andReturn("prod");
+
         // when
         (new ErrorController())->exception(
             new Request(),
-            Mockery::mock(Config::class),
+            $config,
             Mockery::mock(CurrentSite::class),
             Mockery::mock(CurrentUrlService::class),
             Mockery::mock(UrlGenerator::class),
