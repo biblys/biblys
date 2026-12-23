@@ -1,0 +1,43 @@
+{#
+Copyright (C) 2024 Clément Latzarus
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, version 3.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% extends "layout:admin.html.twig" %}
+
+{% block title %}
+  {{ inventory.title }} - Import
+{% endblock %}
+
+{% block main %}
+
+  <p class="small mb-1">
+    <a href="{{ path("inventory_show", { id: inventory.id }) }}">
+      <span class="fa fa-arrow-left"></span> Retour à l'inventaire
+    </a>
+  </p>
+
+  <h1>Import du stock</h1>
+
+  <form action="{{ path("inventory_import_batch", { id: inventory.id }) }}" class="my-4">
+    <div class="form-row">
+      <div class="form-group col-md-3">
+        <label for="date">Date du stock à importer</label>
+        <input id="date" name="date" type="date" class="form-control" value="{{ date()|date("Y-m-d") }}" required>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Commencer</button>
+  </form>
+
+{% endblock %}
