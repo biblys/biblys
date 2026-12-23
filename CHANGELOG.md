@@ -2,6 +2,11 @@
 
 ## 3.20.0 (DEV)
 
+### Améliorations
+
+- La fonctionnalité Inventaires est de nouveau disponible dans
+  l'administration.
+
 ## 3.19.1 (16 décembre 2026)
 
 ### Corrections

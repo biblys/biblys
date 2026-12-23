@@ -119,4 +119,14 @@ class EntryTest extends TestCase
         $this->assertEquals('/admin/rayons', $entries[0]->getUrl());
         $this->assertEquals('/rayons', $entries[1]->getUrl());
     }
+
+    public function testStockCategoryContainsInventories(): void
+    {
+        // when
+        $entries = Entry::findByCategory('stock');
+
+        // then
+        $paths = array_map(fn(Entry $entry) => $entry->getPath(), $entries);
+        $this->assertContains('inventory_index', $paths);
+    }
 }
