@@ -37,4 +37,12 @@ class InventoryRepository
     {
         return InventoryQuery::create()->find()->getArrayCopy();
     }
+
+    /**
+     * @throws PropelException
+     */
+    public function save(Inventory $inventory): void
+    {
+        $inventory->save();
+    }
 }

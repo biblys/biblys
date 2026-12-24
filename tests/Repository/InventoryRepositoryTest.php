@@ -58,6 +58,20 @@ class InventoryRepositoryTest extends TestCase
         $this->assertCount(2, $inventories);
     }
 
+    public function testSave(): void
+    {
+        // given
+        $inventory = new Inventory();
+        $inventory->setTitle("Inventaire");
+        $repository = new InventoryRepository();
+
+        // when
+        $repository->save($inventory);
+
+        // then
+        $this->assertEquals(1, InventoryQuery::create()->count());
+    }
+
     private function _createInventory(): Inventory
     {
         $inventory = new Inventory();
