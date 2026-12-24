@@ -18,7 +18,7 @@
 
 namespace Biblys\Service;
 
-use InvalidArgumentException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 class Pagination
 {
@@ -33,7 +33,12 @@ class Pagination
     public function __construct($currentPageIndex, $itemCount, $limit = 10)
     {
         if ($currentPageIndex < 0) {
-            throw new InvalidArgumentException("Page number cannot be less than 0");
+            throw new BadRequestHttpException("Page number cannot be less than 0");
+        }
+
+        $largestPageIndex = intdiv(PHP_INT_MAX - 1, $limit);
+        if ($currentPageIndex > $largestPageIndex) {
+            throw new BadRequestHttpException("Page number is too large");
         }
 
         $this->currentPageIndex = $currentPageIndex;

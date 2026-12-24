@@ -28,9 +28,9 @@ class AddStockItemToPointOfSaleCartUsecase
     /**
      * Ajoute un exemplaire (stock item) à un panier caisse et met à jour ses totaux.
      *
-     * @throws CannotAddStockItemToCartException si l'exemplaire est déjà réservé dans un panier caisse
+     * @throws CannotAddStockItemToCartException si l'exemplaire est déjà réservé dans un panier caisse ou indisponible
      * @throws PropelException
-     * @throws Exception si l'exemplaire est introuvable ou indisponible
+     * @throws Exception si l'exemplaire est introuvable
      */
     public function execute(int $cartId, int $stockItemId): void
     {

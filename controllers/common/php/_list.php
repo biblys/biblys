@@ -347,16 +347,18 @@ while ($x = $sql->fetch(PDO::FETCH_ASSOC)) {
         ';
     }
 
+    $escapedTitle = htmlspecialchars($x['article_title']);
+
     // Wishlist button
     $wish_icon = 'fa-heart';
-    $wish_text = 'Ajouter <em>'.$x['article_title'].'</em> à vos envies';
+    $wish_text = 'Ajouter <em>'.$escapedTitle.'</em> à vos envies';
     if ($currentUser->hasArticleInWishlist($articleModel)) {
         $wish_icon = 'fa-heart red';
-        $wish_text = 'Retirer <em>'.$x['article_title'].'</em> de vos envies';
+        $wish_text = 'Retirer <em>'.$escapedTitle.'</em> de vos envies';
     }
     $x['wish'] = '
         <td>
-            <a data-wish="'.$x['article_id'].'" class="pointer event" title="'.$wish_text.'">
+            <a data-wish="'.$x['article_id'].'" class="pointer event" title="'.htmlspecialchars($wish_text).'">
                 <i class="fa '.$wish_icon.'"></i>
             </a>
         </td>
@@ -364,14 +366,14 @@ while ($x = $sql->fetch(PDO::FETCH_ASSOC)) {
 
     // Alert button
     $alert_icon = 'fa-bell';
-    $alert_text = 'Créer une alerte pour <em>'.$x['article_title'].'</em>';
+    $alert_text = 'Créer une alerte pour <em>'.$escapedTitle.'</em>';
     if ($currentUser->hasAlertForArticle($articleModel)) {
         $alert_icon = 'fa-bell orange';
-        $alert_text = 'Retirer <em>'.$x['article_title'].'</em> de vos alertes';
+        $alert_text = 'Retirer <em>'.$escapedTitle.'</em> de vos alertes';
     }
     $x['alert'] = '
         <td>
-            <a data-alert="'.$x['article_id'].'" class="pointer event" title="'.$alert_text.'">
+            <a data-alert="'.$x['article_id'].'" class="pointer event" title="'.htmlspecialchars($alert_text).'">
                 <i class="fa '.$alert_icon.'"></i>
             </a>
         </td>

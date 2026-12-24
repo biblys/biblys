@@ -19,6 +19,7 @@
 namespace Biblys\Service\MailingList;
 
 use Biblys\Service\Config;
+use Biblys\Service\MailingList\Exception\InvalidEmailAddressException;
 use Brevo\Brevo;
 use Brevo\Contacts\ContactsClientInterface;
 use Brevo\Contacts\Requests\AddContactToListRequest;
@@ -111,11 +112,24 @@ class BrevoMailingList implements MailingListInterface
 
     /**
      * @throws BrevoApiException
+     * @throws InvalidEmailAddressException
      */
     public function addContact(string $emailAddress, bool $force = false): void
     {
         if (!$this->_getContactForEmail($emailAddress)) {
-            $this->client->createContact(new CreateContactRequest(["email" => $emailAddress]));
+            try {
+                $this->client->createContact(new CreateContactRequest(["email" => $emailAddress]));
+            } catch (BrevoApiException $exception) {
+                $isBadRequest = $exception->getCode() === 400;
+                if ($isBadRequest) {
+                    throw new InvalidEmailAddressException(
+                        "L'adresse $emailAddress n'est pas valide.",
+                        previous: $exception,
+                    );
+                }
+
+                throw $exception;
+            }
         }
 
         if ($this->hasContact($emailAddress)) {

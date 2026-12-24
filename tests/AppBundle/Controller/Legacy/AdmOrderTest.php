@@ -18,6 +18,7 @@
 
 namespace AppBundle\Controller\Legacy;
 
+use Biblys\Service\Mailer;
 use Biblys\Test\ModelFactory;
 use PHPUnit\Framework\TestCase;
 use SiteManager;
@@ -105,7 +106,8 @@ class AdmOrderTest extends TestCase
         $urlGenerator = $this->createMock(UrlGenerator::class);
         $urlGenerator->method("generate")->willReturn("/payments");
 
-        $response = $controller($request, $urlGenerator);
+        $mailer = $this->createMock(Mailer::class);
+        $response = $controller($request, $urlGenerator, $mailer);
 
         return $response->getContent();
     }

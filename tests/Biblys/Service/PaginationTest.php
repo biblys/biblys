@@ -23,6 +23,7 @@
 namespace Biblys\Service;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 require_once __DIR__ . "/../../setUp.php";
 
@@ -47,11 +48,35 @@ class PaginationTest extends TestCase
     public function testCreateWithInvalidPageNumber()
     {
         // then
-        $this->expectException("InvalidArgumentException");
+        $this->expectException(BadRequestHttpException::class);
         $this->expectExceptionMessage("Page number cannot be less than 0");
 
         // when
         new Pagination(-1, 25, 10);
+    }
+
+    public function testCreateWithTooLargePageNumber()
+    {
+        // then
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessage("Page number is too large");
+
+        // when
+        new Pagination(PHP_INT_MAX, 25, 10);
+    }
+
+    public function testCreateWithLargestSupportedPageNumber()
+    {
+        // given
+        $limit = 10;
+        $largestPageIndex = intdiv(PHP_INT_MAX - 1, $limit);
+
+        // when
+        $pagination = new Pagination($largestPageIndex, 25, $limit);
+
+        // then
+        $this->assertIsInt($pagination->getOffset(), "it should keep the offset an integer");
+        $this->assertIsInt($pagination->getCurrent(), "it should keep the page number an integer");
     }
 
     public function testGetCurrent()

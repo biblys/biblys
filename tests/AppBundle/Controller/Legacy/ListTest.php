@@ -201,4 +201,35 @@ class ListTest extends TestCase
         // then
         $this->assertStringContainsString("auteur/l-apostrophe", $content);
     }
+
+    public function testBookTitleIsEscapedInWishAndAlertButtons()
+    {
+        // given
+        ArticleQuery::create()->deleteAll();
+        ModelFactory::createArticle(
+            title: 'Le "Fleuve" <b>Noir</b>',
+            ean: "9781000000003",
+            url: "auteur/le-fleuve-noir",
+        );
+        $GLOBALS["LEGACY_REQUEST"] = new Request(query: ["q" => "Fleuve"]);
+        $_REQ = null;
+        $terms = null;
+        $filters = null;
+
+        // when
+        $content = require __DIR__ . "/../../../../controllers/common/php/_list.php";
+
+        // then
+        $escapedTitle = "Le &amp;quot;Fleuve&amp;quot; &amp;lt;b&amp;gt;Noir&amp;lt;/b&amp;gt;";
+        $this->assertStringContainsString(
+            'title="Ajouter &lt;em&gt;'.$escapedTitle.'&lt;/em&gt; à vos envies"',
+            $content,
+            "it should escape the title in the wish button tooltip"
+        );
+        $this->assertStringContainsString(
+            'title="Créer une alerte pour &lt;em&gt;'.$escapedTitle.'&lt;/em&gt;"',
+            $content,
+            "it should escape the title in the alert button tooltip"
+        );
+    }
 }

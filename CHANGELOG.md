@@ -2,6 +2,29 @@
 
 ## 3.20.0 (DEV)
 
+## 3.19.1 (16 décembre 2026)
+
+### Corrections
+
+- La méthode `StockRepository::getAvailableUsedItemsFor()`, supprimée en 3.19.0,
+  est rétablie : les thèmes qui l'utilisaient pour lister les exemplaires
+  d'occasion d'un article n'affichaient plus les fiches livres.
+- Dans les listes de livres, un titre contenant des guillemets ou du HTML ne
+  casse plus les infobulles des boutons d'envie et d'alerte.
+- Un numéro de page négatif ou démesuré dans l'adresse d'une liste paginée
+  renvoie désormais une erreur 400 au lieu d'une erreur 500.
+- À la caisse, ajouter au panier un exemplaire indisponible affiche désormais
+  un message clair au lieu de provoquer une erreur 500.
+- Lors d'une inscription à la lettre d'information, une adresse refusée comme
+  invalide par Listmonk ou par Brevo affiche désormais un message à la personne
+  qui s'inscrit au lieu de provoquer une erreur 500.
+- L'annulation d'une commande est désormais enregistrée même si l'e-mail
+  d'annulation ne peut pas être envoyé. Auparavant, une panne du service
+  d'envoi laissait la commande vidée de ses livres mais non annulée.
+- Marquer une commande comme expédiée ne provoque plus d'erreur quand l'e-mail
+  d'expédition ne peut pas être envoyé : l'expédition est enregistrée et
+  l'échec est consigné dans les journaux.
+
 ## 3.19.0 (11 décembre 2026)
 
 ### Améliorations

@@ -657,6 +657,37 @@ class PointOfSaleControllerTest extends TestCase
     /**
      * @throws PropelException
      */
+    public function testAddItemActionReturns400WhenStockItemIsUnavailable(): void
+    {
+        // given
+        $controller = $this->_getController();
+        $cart = ModelFactory::createCart();
+        $cart->setType("shop");
+        $cart->save();
+        $stock = ModelFactory::createStockItem(sellingDate: new \DateTime());
+
+        $request = new Request(request: ['stock_id' => $stock->getId()]);
+
+        $currentUser = Mockery::mock(CurrentUser::class);
+        $currentUser->expects("authAdmin");
+
+        // then
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\BadRequestHttpException::class);
+        $this->expectExceptionMessage("Exemplaire {$stock->getId()} indisponible.");
+
+        // when
+        $controller->addItemAction(
+            $request,
+            $currentUser,
+            Helpers::getTemplateService(),
+            new BodyParamsService($request),
+            $cart->getId(),
+        );
+    }
+
+    /**
+     * @throws PropelException
+     */
     public function testRemoveItemActionRemovesStockAndReturnsJsonSuccess(): void
     {
         // given
