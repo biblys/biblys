@@ -321,6 +321,11 @@ gallery_show:
 
 # Inventory
 
+inventory_create:
+  path: /admin/inventories/
+  controller: AppBundle\Controller\InventoryController::createAction
+  methods: [POST]
+
 inventory_index:
   path: /admin/inventories/
   controller: AppBundle\Controller\InventoryController::indexAction

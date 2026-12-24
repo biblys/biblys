@@ -23,6 +23,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 {% block main %}
   <h1><span class="fa fa-check"></span> Inventaires</h1>
 
+  <form action="{{ path("inventory_create") }}" method="post" class="form-inline">
+    <input type="text" name="title" class="form-control" placeholder="Titre du nouvel inventaire"
+           aria-label="Titre du nouvel inventaire" required maxlength="32">
+    <button type="submit" class="btn btn-primary">Créer</button>
+  </form>
+
   <table class="admin-table">
     <thead>
     <tr>

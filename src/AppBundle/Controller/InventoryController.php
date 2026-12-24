@@ -32,6 +32,7 @@ use Repository\InventoryRepository;
 use Repository\StockRepository;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 
@@ -59,6 +60,32 @@ class InventoryController extends Controller
         return $templateService->renderResponse("AppBundle:Inventory:index.html.twig", [
             "inventories" => $inventories,
         ], isPrivate: true);
+    }
+
+    /**
+     * @route POST /admin/inventories/
+     * @throws PropelException
+     */
+    public function createAction(
+        BodyParamsService $bodyParams,
+        CurrentUser $currentUser,
+        UrlGenerator $urlGenerator,
+    ): RedirectResponse
+    {
+        $currentUser->authAdmin();
+
+        $bodyParams->parse(["title" => ["type" => "string", "mb_max_length" => 32]]);
+        $title = trim($bodyParams->get("title"));
+        if ($title === "") {
+            throw new BadRequestHttpException("Parameter 'title' is required");
+        }
+
+        $inventory = new Inventory();
+        $inventory->setTitle($title);
+        $this->inventoryRepository->save($inventory);
+
+        $inventoryUrl = $urlGenerator->generate("inventory_show", ["id" => $inventory->getId()]);
+        return new RedirectResponse($inventoryUrl);
     }
 
     /**

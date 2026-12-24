@@ -71,6 +71,107 @@ class InventoryControllerTest extends TestCase
         $this->assertStringContainsString("Inventaire annuel", $response->getContent());
     }
 
+    public function testIndexActionDisplaysCreationForm(): void
+    {
+        // given
+        $controller = new InventoryController();
+        $templateService = Helpers::getTemplateService();
+
+        // when
+        $response = $controller->indexAction($this->_adminUser(), $templateService);
+
+        // then
+        $this->assertStringContainsString('name="title"', $response->getContent());
+    }
+
+    public function testCreateActionCreatesAnInventory(): void
+    {
+        // given
+        $controller = new InventoryController();
+        $bodyParams = $this->_titleParams("Inventaire 2026");
+
+        // when
+        $response = $controller->createAction(
+            $bodyParams, $this->_adminUser(), $this->_urlGenerator()
+        );
+
+        // then
+        $inventory = InventoryQuery::create()->findOne();
+        $this->assertEquals(302, $response->getStatusCode());
+        $this->assertEquals("Inventaire 2026", $inventory->getTitle());
+    }
+
+    public function testCreateActionAcceptsAccentedTitleOfMaximumLength(): void
+    {
+        // given
+        $title = str_repeat("é", 32);
+        $controller = new InventoryController();
+        $bodyParams = $this->_titleParams($title);
+
+        // when
+        $controller->createAction(
+            $bodyParams, $this->_adminUser(), $this->_urlGenerator()
+        );
+
+        // then
+        $inventory = InventoryQuery::create()->findOne();
+        $this->assertEquals($title, $inventory->getTitle());
+    }
+
+    public function testCreateActionRejectsBlankTitle(): void
+    {
+        // given
+        $controller = new InventoryController();
+        $bodyParams = $this->_titleParams("   ");
+
+        // then
+        $this->expectException(BadRequestHttpException::class);
+
+        // when
+        $controller->createAction(
+            $bodyParams, $this->_adminUser(), $this->_urlGenerator()
+        );
+    }
+
+    public function testCreateActionRejectsTooLongTitle(): void
+    {
+        // given
+        $controller = new InventoryController();
+        $bodyParams = $this->_titleParams(str_repeat("a", 33));
+
+        // then
+        $this->expectException(BadRequestHttpException::class);
+
+        // when
+        $controller->createAction(
+            $bodyParams, $this->_adminUser(), $this->_urlGenerator()
+        );
+    }
+
+    public function testInventoriesUrlRoutesGetToIndexAction(): void
+    {
+        // given
+        $matcher = new UrlMatcher(RouteLoader::load(), new RequestContext(method: "GET"));
+
+        // when
+        $route = $matcher->match("/admin/inventories/");
+
+        // then
+        $this->assertEquals("inventory_index", $route["_route"]);
+    }
+
+    public function testInventoriesUrlRoutesPostToCreateAction(): void
+    {
+        // given
+        $matcher = new UrlMatcher(RouteLoader::load(), new RequestContext(method: "POST"));
+
+        // when
+        $route = $matcher->match("/admin/inventories/");
+
+        // then
+        $this->assertEquals("inventory_create", $route["_route"]);
+    }
+
     public function testShowActionListsItems(): void
     {
         // given
@@ -312,6 +413,13 @@ class InventoryControllerTest extends TestCase
 
         // then
         $this->assertEquals("inventory_item_add", $route["_route"]);
+    }
+
+    private function _titleParams(string $title): BodyParamsService
+    {
+        $request = new Request(request: ["title" => $title]);
+
+        return new BodyParamsService($request);
     }
 
     private function _adminUser(): CurrentUser

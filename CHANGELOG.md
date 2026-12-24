@@ -5,7 +5,8 @@
 ### Améliorations
 
 - La fonctionnalité Inventaires est de nouveau disponible dans
-  l'administration.
+  l'administration. Il est possible de créer un inventaire depuis la page
+  Inventaires.
 
 ## 3.19.1 (16 décembre 2026)
 
