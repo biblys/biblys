@@ -52,7 +52,7 @@ class InventoryItemRepository
     public function findDiscrepanciesByInventory(Inventory $inventory): array
     {
         return $this->_queryFor($inventory)
-            ->where("COALESCE(InventoryItem.Quantity, 0) <> COALESCE(InventoryItem.Stock, 0)")
+            ->where("InventoryItem.Quantity <> InventoryItem.Stock")
             ->orderByUpdatedAt(Criteria::DESC)
             ->find()
             ->getArrayCopy();
@@ -100,11 +100,7 @@ class InventoryItemRepository
     public function resetStocks(Inventory $inventory): void
     {
         $this->_queryFor($inventory)->update(["Stock" => 0]);
-        $this->_queryFor($inventory)
-            ->filterByQuantity(0)
-            ->_or()
-            ->filterByQuantity(null, Criteria::ISNULL)
-            ->delete();
+        $this->_queryFor($inventory)->filterByQuantity(0)->delete();
     }
 
     private function _queryFor(Inventory $inventory): InventoryItemQuery
