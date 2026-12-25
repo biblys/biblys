@@ -130,6 +130,23 @@ class InventoryItemRepositoryTest extends TestCase
         $this->assertEquals("9780000000001", $item->getEan());
     }
 
+    public function testSaveDefaultsQuantityAndStockToZero(): void
+    {
+        // given
+        $item = new InventoryItem();
+        $item->setInventoryId($this->_createInventory()->getId());
+        $item->setEan("9780000000001");
+        $repository = new InventoryItemRepository();
+
+        // when
+        $repository->save($item);
+
+        // then
+        $item->reload();
+        $this->assertSame(0, $item->getQuantity());
+        $this->assertSame(0, $item->getStock());
+    }
+
     public function testResetStocks(): void
     {
         // given

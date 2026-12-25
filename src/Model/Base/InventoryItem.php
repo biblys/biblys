@@ -87,14 +87,16 @@ abstract class InventoryItem implements ActiveRecordInterface
     /**
      * The value for the ii_quantity field.
      *
-     * @var        int|null
+     * Note: this column has a database default value of: 0
+     * @var        int
      */
     protected $ii_quantity;
 
     /**
      * The value for the ii_stock field.
      *
-     * @var        int|null
+     * Note: this column has a database default value of: 0
+     * @var        int
      */
     protected $ii_stock;
 
@@ -121,10 +123,24 @@ abstract class InventoryItem implements ActiveRecordInterface
     protected $alreadyInSave = false;
 
     /**
+     * Applies default values to this object.
+     * This method should be called from the object's constructor (or
+     * equivalent initialization method).
+     * @see __construct()
+     */
+    public function applyDefaultValues(): void
+    {
+        $this->ii_quantity = 0;
+        $this->ii_stock = 0;
+    }
+
+    /**
      * Initializes internal state of Model\Base\InventoryItem object.
+     * @see applyDefaults()
      */
     public function __construct()
     {
+        $this->applyDefaultValues();
     }
 
     /**
@@ -379,7 +395,7 @@ abstract class InventoryItem implements ActiveRecordInterface
     /**
      * Get the [ii_quantity] column value.
      *
-     * @return int|null
+     * @return int
      */
     public function getQuantity()
     {
@@ -389,7 +405,7 @@ abstract class InventoryItem implements ActiveRecordInterface
     /**
      * Get the [ii_stock] column value.
      *
-     * @return int|null
+     * @return int
      */
     public function getStock()
     {
@@ -503,7 +519,7 @@ abstract class InventoryItem implements ActiveRecordInterface
     /**
      * Set the value of [ii_quantity] column.
      *
-     * @param int|null $v New value
+     * @param int $v New value
      * @return $this The current object (for fluent API support)
      */
     public function setQuantity($v)
@@ -523,7 +539,7 @@ abstract class InventoryItem implements ActiveRecordInterface
     /**
      * Set the value of [ii_stock] column.
      *
-     * @param int|null $v New value
+     * @param int $v New value
      * @return $this The current object (for fluent API support)
      */
     public function setStock($v)
@@ -590,6 +606,14 @@ abstract class InventoryItem implements ActiveRecordInterface
      */
     public function hasOnlyDefaultValues(): bool
     {
+            if ($this->ii_quantity !== 0) {
+                return false;
+            }
+
+            if ($this->ii_stock !== 0) {
+                return false;
+            }
+
         // otherwise, everything was equal, so return TRUE
         return true;
     }
@@ -1363,6 +1387,7 @@ abstract class InventoryItem implements ActiveRecordInterface
         $this->ii_updated = null;
         $this->alreadyInSave = false;
         $this->clearAllReferences();
+        $this->applyDefaultValues();
         $this->resetModified();
         $this->setNew(true);
         $this->setDeleted(false);
