@@ -8,6 +8,11 @@
   l'administration. Il est possible de créer un inventaire depuis la page
   Inventaires.
 
+### Corrections
+
+- Les pages affichant de longues listes de liens se chargent beaucoup plus
+  rapidement.
+
 ## 3.19.1 (16 décembre 2026)
 
 ### Corrections
