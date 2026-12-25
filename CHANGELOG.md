@@ -1,6 +1,6 @@
 # Historique des modifications
 
-## 3.19.2 (18 décembre 2026)
+## 3.19.2 (25 décembre 2026)
 
 ### Corrections
 
