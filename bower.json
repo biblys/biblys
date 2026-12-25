@@ -13,7 +13,6 @@
   "private": true,
   "dependencies": {
     "tooltipster": "~3.3.0",
-    "ckeditor": "~4.5.7",
-    "ace-builds": "~1.2.3"
+    "ckeditor": "~4.5.7"
   }
 }
