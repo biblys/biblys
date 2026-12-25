@@ -187,6 +187,26 @@ class InventoryControllerTest extends TestCase
         $this->assertStringContainsString("9780000000001", $response->getContent());
     }
 
+    public function testShowActionInDiscrepanciesModeListsOnlyDiscrepancies(): void
+    {
+        // given
+        $inventory = $this->_createInventory();
+        $this->_createItem($inventory, "9780000000011", quantity: 1, stock: 1);
+        $this->_createItem($inventory, "9780000000012", quantity: 2, stock: 1);
+        $controller = new InventoryController();
+        $templateService = Helpers::getTemplateService();
+
+        // when
+        $response = $controller->showAction(
+            $this->_adminUser(), $templateService, $inventory->getId(), "discrepancies"
+        );
+
+        // then
+        $this->assertStringContainsString("9780000000012", $response->getContent());
+        $this->assertStringNotContainsString("9780000000011", $response->getContent());
+        $this->assertStringContainsString("Afficher les écarts", $response->getContent());
+    }
+
     public function testShowActionRendersManyLinesQuickly(): void
     {
         // given

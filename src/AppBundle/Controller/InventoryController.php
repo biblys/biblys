@@ -103,8 +103,12 @@ class InventoryController extends Controller
 
         $inventory = $this->_getInventory($id);
 
-        $limit = $mode ? null : 10;
-        $items = $this->itemRepository->findByInventory($inventory, $limit);
+        if ($mode === "discrepancies") {
+            $items = $this->itemRepository->findDiscrepanciesByInventory($inventory);
+        } else {
+            $limit = $mode === "all" ? null : 10;
+            $items = $this->itemRepository->findByInventory($inventory, $limit);
+        }
 
         return $templateService->renderResponse("AppBundle:Inventory:show.html.twig", [
             "inventory" => $inventory,
