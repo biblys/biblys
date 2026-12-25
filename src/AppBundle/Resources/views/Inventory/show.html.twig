@@ -26,18 +26,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     <span class="fa fa-check"></span> {{ inventory.title }}
   </h1>
 
-  <form action="{{ path("inventory_item_add", { id: inventory.id }) }}" method="post">
-  <fieldset>
-    <input type="text" name="ean" id="ean" class="form-control" autocomplete="off" autofocus placeholder="Ajouter un exemplaire...">
-  </fieldset>
-  </form>
-  <br>
-
-  <p class="text-center">
+  <p>
     <a href="{{ path("inventory_show", { id: inventory.id, mode: "all" }) }}" class="btn btn-outline-secondary">Afficher tout</a>
     <a href="{{ path("inventory_show", { id: inventory.id, mode: "discrepancies" }) }}" class="btn btn-warning">Afficher les écarts</a>
     <a href="{{ path("inventory_import", { id: inventory.id }) }}" class="btn btn-primary">Importer le stock</a>
   </p>
+
+  <form action="{{ path("inventory_item_add", { id: inventory.id }) }}" method="post" class="mb-4">
+  <fieldset>
+    <input type="text" name="ean" id="ean" class="form-control" autocomplete="off" autofocus placeholder="Ajouter un exemplaire...">
+  </fieldset>
+  </form>
 
   <table class="table table-bordered">
     <thead>
