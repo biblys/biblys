@@ -228,12 +228,15 @@ class TemplateService
         });
 
         // return relative url for a route
+        $urlGenerator = null;
         $functions[] = new TwigFunction(
             "path",
-            function ($name, $parameters = [], $absolute = false) use($request) {
-                $container = require __DIR__ . "/../../container.php";
-                /** @var UrlGenerator $urlGenerator */
-                $urlGenerator = $container->get("url_generator");
+            function ($name, $parameters = [], $absolute = false) use($request, &$urlGenerator) {
+                if ($urlGenerator === null) {
+                    $container = require __DIR__ . "/../../container.php";
+                    /** @var UrlGenerator $urlGenerator */
+                    $urlGenerator = $container->get("url_generator");
+                }
                 $relativeUrl = $urlGenerator->generate($name, $parameters);
 
                 if ($absolute) {

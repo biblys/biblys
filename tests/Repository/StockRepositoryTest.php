@@ -249,4 +249,57 @@ class StockRepositoryTest extends TestCase
         // then
         $this->assertSame([], $itemsByArticleId);
     }
+
+    public function testCountAvailableNewItemsByEan(): void
+    {
+        // given
+        $article = ModelFactory::createArticle(ean: "9780000000001");
+        ModelFactory::createStockItem(article: $article);
+        ModelFactory::createStockItem(article: $article, condition: "Occasion");
+        ModelFactory::createStockItem(article: $article, sellingDate: new \DateTime());
+        $currentSite = $this->createMock(CurrentSite::class);
+        $repository = new StockRepository();
+
+        // when
+        $count = $repository->countAvailableNewItemsByEan("9780000000001", $currentSite);
+
+        // then
+        $this->assertEquals(1, $count);
+    }
+
+    public function testCountEansWithNewItemsInStockAt(): void
+    {
+        // given
+        $this->_createPurchasedItem("9780000000001", "2020-01-01");
+        $this->_createPurchasedItem("9780000000002", "2022-01-01");
+        $repository = new StockRepository();
+
+        // when
+        $count = $repository->countEansWithNewItemsInStockAt("2021-01-01");
+
+        // then
+        $this->assertEquals(1, $count);
+    }
+
+    public function testCountNewItemsByEanInStockAt(): void
+    {
+        // given
+        $this->_createPurchasedItem("9780000000001", "2020-01-01");
+        $this->_createPurchasedItem("9780000000002", "2020-01-01");
+        $repository = new StockRepository();
+
+        // when
+        $counts = $repository->countNewItemsByEanInStockAt("2021-01-01", offset: 1, limit: 10);
+
+        // then
+        $this->assertEquals(["9780000000002" => 1], $counts);
+    }
+
+    private function _createPurchasedItem(string $ean, string $purchaseDate): void
+    {
+        $article = ModelFactory::createArticle(ean: $ean);
+        $item = ModelFactory::createStockItem(article: $article);
+        $item->setPurchaseDate(new \DateTime($purchaseDate));
+        $item->save();
+    }
 }

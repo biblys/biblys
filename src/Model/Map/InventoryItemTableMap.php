@@ -231,8 +231,8 @@ class InventoryItemTableMap extends TableMap
         $this->addPrimaryKey('ii_id', 'Id', 'INTEGER', true, null, null);
         $this->addColumn('inventory_id', 'InventoryId', 'INTEGER', false, null, null);
         $this->addColumn('ii_ean', 'Ean', 'VARCHAR', false, 32, null);
-        $this->addColumn('ii_quantity', 'Quantity', 'INTEGER', false, null, null);
-        $this->addColumn('ii_stock', 'Stock', 'INTEGER', false, null, null);
+        $this->addColumn('ii_quantity', 'Quantity', 'INTEGER', true, null, 0);
+        $this->addColumn('ii_stock', 'Stock', 'INTEGER', true, null, 0);
         $this->addColumn('ii_created', 'CreatedAt', 'TIMESTAMP', false, null, null);
         $this->addColumn('ii_updated', 'UpdatedAt', 'TIMESTAMP', false, null, null);
     }

@@ -591,8 +591,8 @@
     <column name="ii_id" phpName="Id" type="INTEGER" sqlType="int unsigned" primaryKey="true" autoIncrement="true" required="true"/>
     <column name="inventory_id" phpName="InventoryId" type="INTEGER" sqlType="int unsigned"/>
     <column name="ii_ean" phpName="Ean" type="VARCHAR" size="32"/>
-    <column name="ii_quantity" phpName="Quantity" type="INTEGER" sqlType="int unsigned"/>
-    <column name="ii_stock" phpName="Stock" type="INTEGER" sqlType="int unsigned"/>
+    <column name="ii_quantity" phpName="Quantity" type="INTEGER" sqlType="int unsigned" required="true" defaultValue="0"/>
+    <column name="ii_stock" phpName="Stock" type="INTEGER" sqlType="int unsigned" required="true" defaultValue="0"/>
     <column name="ii_created" phpName="CreatedAt" type="TIMESTAMP"/>
     <column name="ii_updated" phpName="UpdatedAt" type="TIMESTAMP"/>
     <behavior name="timestampable">
