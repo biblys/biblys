@@ -187,6 +187,24 @@ class InventoryControllerTest extends TestCase
         $this->assertStringContainsString("9780000000001", $response->getContent());
     }
 
+    public function testShowActionRendersManyLinesQuickly(): void
+    {
+        // given
+        $inventory = $this->_createInventory();
+        for ($line = 0; $line < 120; $line++) {
+            $this->_createItem($inventory, (string) (9780000001000 + $line), quantity: 1);
+        }
+        $controller = new InventoryController();
+        $templateService = Helpers::getTemplateService();
+        $start = microtime(true);
+
+        // when
+        $controller->showAction($this->_adminUser(), $templateService, $inventory->getId(), "all");
+
+        // then
+        $this->assertLessThan(0.6, microtime(true) - $start);
+    }
+
     public function testItemAddActionAddsACopy(): void
     {
         // given
