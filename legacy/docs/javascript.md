@@ -31,7 +31,7 @@ Fichiers de `public/common/js/` (nombre de lignes et d'appels `$(`, approximatif
 
 Hors de ce dossier et hors Webpack :
 
-- `public/assets/js/payment-methods.js` et `analytics.js`, servis tels quels
+- `public/assets/js/payment-methods.js`, servi tel quel
 - `public/theme/main.js`, copié depuis le thème (`composer theme:refresh`)
 - `public/libs/` : bibliothèques embarquées (CKEditor, tooltipster, sorttable…)
 - jQuery, jQuery UI et Bootstrap 4, chargés depuis des CDN
