@@ -1419,30 +1419,6 @@ table.unfold tbody {
   max-width: 100%;
 }
 
-/* COOKIE CONSENT BANNER */
-
-.cookies-consent-banner {
-  background: white;
-  border-top: 1px solid #ebebeb;
-  padding: 0 15px;
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-}
-
-.cookies-consent-message {
-  text-align: center;
-  margin: 0.5em auto;
-}
-
-.cookies-consent-close {
-  cursor: pointer;
-  position: absolute;
-  right: 5px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
 /* LEDS */
 
 .fa.led-green {
