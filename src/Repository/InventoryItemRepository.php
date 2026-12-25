@@ -44,6 +44,21 @@ class InventoryItemRepository
     }
 
     /**
+     * Returns the lines where the counted quantity differs from the stock, most recently updated first.
+     *
+     * @return InventoryItem[]
+     * @throws PropelException
+     */
+    public function findDiscrepanciesByInventory(Inventory $inventory): array
+    {
+        return $this->_queryFor($inventory)
+            ->where("COALESCE(InventoryItem.Quantity, 0) <> COALESCE(InventoryItem.Stock, 0)")
+            ->orderByUpdatedAt(Criteria::DESC)
+            ->find()
+            ->getArrayCopy();
+    }
+
+    /**
      * @throws PropelException
      */
     public function findByInventoryAndId(Inventory $inventory, int $id): ?InventoryItem

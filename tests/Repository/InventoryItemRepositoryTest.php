@@ -64,6 +64,29 @@ class InventoryItemRepositoryTest extends TestCase
         $this->assertCount(1, $items);
     }
 
+    public function testFindDiscrepanciesByInventory(): void
+    {
+        // given
+        $inventory = $this->_createInventory();
+        $this->_createItem($inventory, "9780000000001", quantity: 2, stock: 2);
+        $this->_createItem($inventory, "9780000000002", quantity: 3, stock: 1);
+        $this->_createItem($inventory, "9780000000003", quantity: 0, stock: 1);
+        $importedOnly = new InventoryItem();
+        $importedOnly->setInventoryId($inventory->getId());
+        $importedOnly->setEan("9780000000004");
+        $importedOnly->setStock(1);
+        $importedOnly->save();
+        $this->_createItem($this->_createInventory(), "9780000000005", quantity: 1, stock: 0);
+        $repository = new InventoryItemRepository();
+
+        // when
+        $items = $repository->findDiscrepanciesByInventory($inventory);
+
+        // then
+        $eans = array_map(fn(InventoryItem $item) => $item->getEan(), $items);
+        $this->assertEqualsCanonicalizing(["9780000000002", "9780000000003", "9780000000004"], $eans);
+    }
+
     public function testFindByInventoryAndIdIgnoresOtherInventories(): void
     {
         // given
