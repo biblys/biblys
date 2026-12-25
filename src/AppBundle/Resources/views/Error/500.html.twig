@@ -23,33 +23,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 {% block main %}
   <h1>Une erreur est survenue.</h1>
 
-  <p class="alert alert-danger">
-    <strong>{{ exceptionClass }}</strong><br/>
-    {{ exception.message }}
-  </p>
-
-  Détails:
-
-  <ul>
-    <li>
-      in
-      <strong>{{ exception.file }}:{{ exception.line }}</strong>
-    </li>
-    {% for trace in exception.trace %}
-      <li>
-        in
-        {% if trace.file is defined %}
-          <strong>{{ trace.file }}:{{ trace.line }}</strong>
-        {% elseif trace.function is defined %}
-          <strong>{{ trace.class }}{{ trace.type }}{{ trace.function }}</strong>
-        {% endif %}
-      </li>
-    {% endfor %}
-  </ul>
-
-  {% if exception.previous %}
+  {% if showDetails %}
     <p class="alert alert-danger">
-      {{ exception.previous.message }}
+      <strong>{{ exceptionClass }}</strong><br/>
+      {{ exception.message }}
     </p>
 
     Détails:
@@ -57,9 +34,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     <ul>
       <li>
         in
-        <strong>{{ exception.previous.file }}:{{ exception.previous.line }}</strong>
+        <strong>{{ exception.file }}:{{ exception.line }}</strong>
       </li>
-      {% for trace in exception.previous.trace %}
+      {% for trace in exception.trace %}
         <li>
           in
           {% if trace.file is defined %}
@@ -70,6 +47,33 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         </li>
       {% endfor %}
     </ul>
+
+    {% if exception.previous %}
+      <p class="alert alert-danger">
+        {{ exception.previous.message }}
+      </p>
+
+      Détails:
+
+      <ul>
+        <li>
+          in
+          <strong>{{ exception.previous.file }}:{{ exception.previous.line }}</strong>
+        </li>
+        {% for trace in exception.previous.trace %}
+          <li>
+            in
+            {% if trace.file is defined %}
+              <strong>{{ trace.file }}:{{ trace.line }}</strong>
+            {% elseif trace.function is defined %}
+              <strong>{{ trace.class }}{{ trace.type }}{{ trace.function }}</strong>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% else %}
+    <p>Une erreur est survenue, merci de réessayer dans quelques instants.</p>
   {% endif %}
 
 {% endblock %}

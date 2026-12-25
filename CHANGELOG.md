@@ -13,6 +13,12 @@
 - Les pages affichant de longues listes de liens se chargent beaucoup plus
   rapidement.
 
+## 3.19.2 (25 décembre 2026)
+
+### Corrections
+
+- Améliorer l'affichage des erreurs dans l'environnement de développement
+
 ## 3.19.1 (16 décembre 2026)
 
 ### Corrections
