@@ -45,6 +45,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       <th>EAN</th>
       <th>Qté théorique</th>
       <th>Qté réelle</th>
+      <th>Écart</th>
+      <th></th>
     </tr>
     </thead>
     <tbody>
@@ -56,6 +58,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
           </td>
           <td class="right">
             {{ item.quantity|default(0) }}
+          </td>
+          <td class="right">
+            {% set discrepancy = item.quantity - item.stock %}
+            {{ discrepancy > 0 ? "+" }}{{ discrepancy }}
           </td>
           <td class="center">
             <a href="{{ path("inventory_item_remove", { inventory_id: item.inventoryId, id: item.id }) }} " title="Retirer un exemplaire">

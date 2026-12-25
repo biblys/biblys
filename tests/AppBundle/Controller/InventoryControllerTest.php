@@ -185,7 +185,8 @@ class InventoryControllerTest extends TestCase
 
         // then
         $this->assertStringContainsString("9780000000001", $response->getContent());
-        $this->assertMatchesRegularExpression("/Qté théorique.*Qté réelle/s", $response->getContent());
+        $this->assertMatchesRegularExpression("/Qté théorique.*Qté réelle.*Écart/s", $response->getContent());
+        $this->assertStringContainsString("+3", $response->getContent());
     }
 
     public function testShowActionInDiscrepanciesModeListsOnlyDiscrepancies(): void
