@@ -267,7 +267,11 @@ return function (Request $request): Response
             <tr id="order_' . $l["order_id"] . '">
                 <td colspan="3">
                     <strong>' . $l["type"] . ' n&deg; <a href="/order/' . $l["order_url"] . '">' . $l["order_id"] . '</a></strong><br />';
-            if (!empty($l["customer_id"])) $content .= '<p>Client&nbsp;: <a href="/pages/adm_customer?id=' . $l["customer_id"] . '">' . trim($l['customer_first_name'] . ' ' . $l['customer_last_name']) . '</a></p>';
+            if (!empty($l["customer_id"])) {
+                $customerName = trim($l['customer_first_name'] . ' ' . $l['customer_last_name']);
+                $escapedCustomerName = htmlspecialchars($customerName);
+                $content .= '<p>Client&nbsp;: <a href="/pages/adm_customer?id=' . $l["customer_id"] . '">' . $escapedCustomerName . '</a></p>';
+            }
             $content .= '
                     ' . _date($l["order_payment_date"], 'L j F Y - H:i') . '<br />
                     <a href="/pages/adm_order?order_id=' . $l["order_id"] . '">modifier</a> | <a href="/pages/adm_order?order_id=' . $l["order_id"] . '&delete=1" data-confirm="Voulez-vous vraiment ANNULER cet achat et remettre les livres en vente ?">annuler</a>
