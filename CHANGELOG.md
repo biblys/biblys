@@ -1,5 +1,12 @@
 # Historique des modifications
 
+## 3.19.3 (27 décembre 2026)
+
+### Sécurité
+
+- Corriger des failles XSS
+- Corriger une injection SQL
+
 ## 3.19.2 (25 décembre 2026)
 
 ### Corrections
