@@ -92,6 +92,46 @@ class AdmOrderTest extends TestCase
         $this->assertStringContainsString("Aucun compte lié", $content);
     }
 
+    public function testEscapesDeliveryFieldsEnteredByCustomer()
+    {
+        // given
+        $payload = '"><script>alert(1)</script>';
+        $order = ModelFactory::createOrder(
+            firstName: "firstname$payload",
+            lastName: "lastname$payload",
+            address1: "address1$payload",
+            address2: "address2$payload",
+            postalCode: "33$payload",
+            city: "city$payload",
+            phone: "phone$payload",
+            email: "email$payload",
+        );
+
+        // when
+        $content = $this->_renderOrderPage($order->getId());
+
+        // then
+        $this->assertStringNotContainsString($payload, $content);
+        $this->assertStringContainsString(
+            'value="firstname&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"',
+            $content,
+        );
+    }
+
+    public function testEscapesCustomerNameInCustomerLink()
+    {
+        // given
+        $customer = ModelFactory::createCustomer(firstName: "<script>alert(1)</script>");
+        $order = ModelFactory::createOrder(customer: $customer);
+
+        // when
+        $content = $this->_renderOrderPage($order->getId());
+
+        // then
+        $this->assertStringNotContainsString("<script>alert(1)</script>", $content);
+        $this->assertStringContainsString("&lt;script&gt;alert(1)&lt;/script&gt; Coade</a>", $content);
+    }
+
     private function _renderOrderPage(int $orderId): string
     {
         $controller = require __DIR__ . "/../../../../controllers/common/php/adm_order.php";
