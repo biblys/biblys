@@ -18,15 +18,17 @@
 
 use Biblys\Service\InvalidSiteIdException;
 use Propel\Runtime\Exception\PropelException;
+use Biblys\Service\QueryParamsService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
  * @throws InvalidDateFormatException
  * @throws InvalidSiteIdException
  * @throws PropelException
  */
-return function (Request $request): Response
+return function (Request $request, QueryParamsService $queryParams): Response
 {
     $TVA = array();
 
@@ -62,55 +64,81 @@ return function (Request $request): Response
         $months .= '<option value="?m=' . $m["date"] . '">' . _date($m["date"], "F Y") . '</option>';
     }
 
+    $queryParams->parse([
+        "d" => ["type" => "string", "default" => ""],
+        "m" => ["type" => "string", "default" => ""],
+        "date1" => ["type" => "string", "default" => ""],
+        "date2" => ["type" => "string", "default" => ""],
+        "time1" => ["type" => "string", "default" => "00:00"],
+        "time2" => ["type" => "string", "default" => "23:59"],
+        "p" => ["type" => "string", "default" => ""],
+        "e" => ["type" => "string", "default" => ""],
+        "customer_id" => ["type" => "numeric", "default" => "0"],
+    ]);
+
+    $day = $queryParams->get("d");
+    $month = $queryParams->get("m");
+    $startDate = $queryParams->get("date1");
+    $startTime = $queryParams->get("time1");
+    $endDate = $queryParams->get("date2");
+    $endTime = $queryParams->get("time2");
+    $paymentColumn = $queryParams->get("p");
+    $condition = $queryParams->get("e");
+    $customerId = $queryParams->getInteger("customer_id");
+
     $cash_sel = null;
     $card_sel = null;
     $cheque_sel = null;
     $paypal_sel = null;
-    if (isset($_GET['p'])) {
-        if ($_GET["p"] == "order_payment_cash") $cash_sel = 'selected="selected"';
-        elseif ($_GET["p"] == "order_payment_card") $card_sel = 'selected="selected"';
-        elseif ($_GET["p"] == "order_payment_cheque") $cheque_sel = 'selected="selected"';
-        elseif ($_GET["p"] == "order_payment_paypal") $paypal_sel = 'selected="selected"';
-    }
+    if ($paymentColumn == "order_payment_cash") $cash_sel = 'selected="selected"';
+    elseif ($paymentColumn == "order_payment_card") $card_sel = 'selected="selected"';
+    elseif ($paymentColumn == "order_payment_cheque") $cheque_sel = 'selected="selected"';
+    elseif ($paymentColumn == "order_payment_paypal") $paypal_sel = 'selected="selected"';
 
     $neuf_sel = null;
     $usedArticlesSelected = null;
-    if (isset($_GET['e'])) {
-        if ($_GET["e"] == "neuf") $neuf_sel = 'selected="selected"';
-        elseif ($_GET["e"] == "used") $usedArticlesSelected = 'selected="selected"';
-    }
+    if ($condition == "neuf") $neuf_sel = 'selected="selected"';
+    elseif ($condition == "used") $usedArticlesSelected = 'selected="selected"';
 
     // Affichage par défaut : ventes du jour
-    if (empty($_GET["date1"]) && empty($_GET["d"]) && empty($_GET["m"])) $_GET["d"] = date("Y-m-d");
+    if (empty($startDate) && empty($day) && empty($month)) $day = date("Y-m-d");
 
     // Raccourcis mois ou jour
-    if (!empty($_GET["d"])) {
-        $_GET["date1"] = $_GET["d"];
-        $_GET["date2"] = $_GET["d"];
-    } elseif (!empty($_GET["m"])) {
-        $_GET["date1"] = $_GET["m"] . "-01";
-        $_GET["date2"] = $_GET["m"] . "-" . date("t", strtotime($_GET["m"]));
+    if (!empty($day)) {
+        $startDate = $day;
+        $endDate = $day;
+    } elseif (!empty($month)) {
+        $lastDayOfMonthTimestamp = strtotime($month);
+        $startDate = $month . "-01";
+        $endDate = $month . "-" . date("t", $lastDayOfMonthTimestamp);
     }
-
-    if (empty($_GET["time1"])) $_GET["time1"] = "00:00";
-    if (empty($_GET["time2"])) $_GET["time2"] = "23:59";
 
     $queriesStatements = [];
     $sqlParams = [];
 
-    if (!empty($_GET["date1"])) {
-        $queriesStatements[] = "`order_payment_date` >= '" . $_GET["date1"] . " " . $_GET["time1"] . ":00' AND `order_payment_date` <= '" . $_GET["date2"] . " " . $_GET["time2"] . ":59'";
+    if (!empty($startDate)) {
+        foreach (["$startDate $startTime", "$endDate $endTime"] as $periodBound) {
+            $parsedBound = DateTime::createFromFormat("Y-m-d H:i", $periodBound);
+            $isValidBound = $parsedBound && $parsedBound->format("Y-m-d H:i") === $periodBound;
+            if (!$isValidBound) {
+                throw new BadRequestHttpException("Invalid sales period.");
+            }
+        }
+
+        $queriesStatements[] = "`order_payment_date` >= :period_start AND `order_payment_date` <= :period_end";
+        $sqlParams["period_start"] = "$startDate $startTime:00";
+        $sqlParams["period_end"] = "$endDate $endTime:59";
     }
-    if (!empty($_GET["p"])) {
-        $queriesStatements[] = " `" . $_GET["p"] . "` != '0' ";
+
+    $paymentColumns = ["order_payment_cash", "order_payment_cheque", "order_payment_card", "order_payment_paypal"];
+    if (in_array($paymentColumn, $paymentColumns, true)) {
+        $queriesStatements[] = "`$paymentColumn` != '0'";
     }
-    if (!empty($_GET["e"])) {
-        if ($_GET["e"] == "neuf") $queriesStatements[] = "`stock_condition` = 'Neuf' ";
+    if (!empty($condition)) {
+        if ($condition == "neuf") $queriesStatements[] = "`stock_condition` = 'Neuf' ";
         else $queriesStatements[] = "`stock_condition` != 'Neuf' ";
     }
 
-    $request = Request::createFromGlobals();
-    $customerId = intval($request->query->get("customer_id"));
     if ($customerId) {
         $queriesStatements[] = "`orders`.`customer_id` = :customer_id ";
         $sqlParams["customer_id"] = $customerId;
@@ -136,6 +164,11 @@ return function (Request $request): Response
     );
     $sql->execute($sqlParams);
 
+    $escapedStartDate = htmlspecialchars($startDate);
+    $escapedStartTime = htmlspecialchars($startTime);
+    $escapedEndDate = htmlspecialchars($endDate);
+    $escapedEndTime = htmlspecialchars($endTime);
+
     $content = '
     <h1>
         <span class="fa fa-line-chart"></span>
@@ -157,14 +190,14 @@ return function (Request $request): Response
 
         <p>
             <label for="date1">Du :</label>
-            <input type="date" class="date" name="date1" id="date1" value="' . $_GET["date1"] . '"> &agrave;
-            <input type="time" class="time" name="time1" id="time1" value="' . $_GET["time1"] . '">
+            <input type="date" class="date" name="date1" id="date1" value="' . $escapedStartDate . '"> &agrave;
+            <input type="time" class="time" name="time1" id="time1" value="' . $escapedStartTime . '">
         </p>
 
         <p>
             <label for="date2">Au :</label>
-            <input type="date" class="date" name="date2" id="date2" value="' . $_GET["date2"] . '"> &agrave;
-            <input type="time" class="time" name="time2" id="time2" value="' . $_GET["time2"] . '">
+            <input type="date" class="date" name="date2" id="date2" value="' . $escapedEndDate . '"> &agrave;
+            <input type="time" class="time" name="time2" id="time2" value="' . $escapedEndTime . '">
         </p><br>
 
         <p>
