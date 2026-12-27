@@ -34,6 +34,7 @@ use EntityManager;
 use Mockery;
 use Model\OrderQuery;
 use Model\StockQuery;
+use Model\User;
 use OrderManager;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\TestCase;
@@ -734,6 +735,105 @@ class OrderDeliveryTest extends TestCase
     /**
      * @throws PropelException
      */
+    /**
+     * @throws PropelException
+     * @throws Exception
+     */
+    public function testEscapesSubmittedValuesWhenFormIsDisplayedAgain()
+    {
+        // given
+        $payload = '"></textarea><script>alert(1)</script>';
+        $request = new Request();
+        $request->setMethod("POST");
+        foreach (["firstname", "lastname", "address1", "address2", "postalcode", "email", "phone", "comment"] as $field) {
+            $request->request->set("order_$field", "$field$payload");
+        }
+
+        // when
+        $content = $this->_renderDeliveryPage($request);
+
+        // then
+        $this->assertStringNotContainsString($payload, $content);
+        $this->assertStringContainsString('value="firstname&quot;&gt;', $content);
+        $this->assertStringContainsString('rows=5>comment&quot;&gt;&lt;/textarea&gt;', $content);
+    }
+
+    /**
+     * @throws PropelException
+     * @throws Exception
+     */
+    public function testEscapesPreviousOrderAddress()
+    {
+        // given
+        $payload = '"><script>alert(1)</script>';
+        $user = ModelFactory::createUser(email: "reuse@biblys.fr");
+        ModelFactory::createOrder(
+            user: $user,
+            firstName: "firstname$payload",
+            lastName: "lastname$payload",
+            address1: "address1$payload",
+            address2: "Appartement 4<br />",
+            postalCode: "33$payload",
+            city: "city$payload",
+            phone: "phone$payload",
+        );
+
+        // when
+        $content = $this->_renderDeliveryPage(new Request(), $user);
+
+        // then
+        $this->assertStringNotContainsString($payload, $content);
+        $this->assertStringContainsString("Appartement 4<br>", $content);
+        $this->assertStringContainsString('value="Appartement 4"', $content);
+    }
+
+    /**
+     * @throws PropelException
+     * @throws Exception
+     */
+    private function _renderDeliveryPage(Request $request, ?User $user = null): string
+    {
+        $controller = require __DIR__ . "/../../../../controllers/common/php/order_delivery.php";
+
+        $site = ModelFactory::createSite();
+        $cart = ModelFactory::createCart();
+        $article = ModelFactory::createArticle();
+        ModelFactory::createStockItem(article: $article, cart: $cart);
+        $shipping = ModelFactory::createShippingOption(type: "colissimo");
+        $country = ModelFactory::createCountry();
+
+        $queryParamsService = Mockery::mock(QueryParamsService::class);
+        $queryParamsService->shouldReceive("parse");
+        $queryParamsService->shouldReceive("getInteger")->with("country_id")->andReturn($country->getId());
+        $queryParamsService->shouldReceive("getInteger")->with("shipping_id")->andReturn($shipping->getId());
+        $queryParamsService->shouldReceive("getInteger")->with("reuse")->andReturn(1);
+
+        $currentSite = Mockery::mock(CurrentSite::class);
+        $currentSite->shouldReceive("getOption")->andReturn(null);
+        $currentSite->shouldReceive("getSite")->andReturn($site);
+        $currentSite->shouldReceive("hasOptionEnabled")->andReturn(false);
+
+        $currentUser = Mockery::mock(CurrentUser::class);
+        $currentUser->shouldReceive("getCart")->andReturn($cart);
+        $currentUser->shouldReceive("isAuthenticated")->andReturn($user !== null);
+        $currentUser->shouldReceive("getUser")->andReturn($user);
+
+        $mailingListService = $this->createMock(MailingListService::class);
+
+        $response = $controller(
+            $request,
+            $currentSite,
+            $this->createMock(UrlGenerator::class),
+            $currentUser,
+            Mockery::mock(Mailer::class),
+            $queryParamsService,
+            new Config(),
+            $mailingListService,
+        );
+
+        return $response->getContent();
+    }
+
     public function tearDown(): void
     {
         OrderQuery::create()->deleteAll();

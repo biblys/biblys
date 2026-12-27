@@ -20,6 +20,7 @@
 /** @noinspection BadExpressionStatementJS */
 
 use Biblys\Legacy\LegacyCodeHelper;
+use Biblys\Legacy\OrderDeliveryHelpers;
 use Biblys\Service\Config;
 use Biblys\Service\CurrentSite;
 use Biblys\Service\CurrentUser;
@@ -111,9 +112,8 @@ return function (
         $firstName = htmlspecialchars((string) $o["order_firstname"]);
         $lastName = htmlspecialchars((string) $o["order_lastname"]);
         $address1 = htmlspecialchars((string) $o["order_address1"]);
-        // Some stored addresses contain literal <br /> tags
-        $address2WithoutTags = preg_replace('#<br\s*/?>#i', ' ', (string) $o["order_address2"]);
-        $address2 = htmlspecialchars(trim($address2WithoutTags));
+        $address2WithoutTags = OrderDeliveryHelpers::removeLineBreakTags($o["order_address2"]);
+        $address2 = htmlspecialchars($address2WithoutTags);
         $postalCode = htmlspecialchars((string) $o["order_postalcode"]);
         $city = htmlspecialchars((string) $o["order_city"]);
         $email = htmlspecialchars((string) $o["order_email"]);

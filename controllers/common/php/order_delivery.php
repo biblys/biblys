@@ -145,12 +145,14 @@ return function (
         $country = CountryQuery::create()->findPk($countryId);
         $pickupPoint = $delivery->findPickupPointByCode($country->getCode(), $pickupPointCode);
 
+        $escapedPickupPointCode = htmlspecialchars($pickupPointCode);
+
         $pickupPointForm = '
            <fieldset class="order-delivery-form__fieldset order-delivery-form__pickup-points">
               <legend>Point de retrait</legend>
               ' . $pickupPoint->name . ' (' . $pickupPoint->postalCode . ')
               <a href="' . $pickupPointSelectUrl . '" class="btn btn-info">Modifier</a>
-              <input type="hidden" name="pickup_point_code" value="' . $pickupPointCode . '">
+              <input type="hidden" name="pickup_point_code" value="' . $escapedPickupPointCode . '">
             </fieldset>
         ';
     }
@@ -614,6 +616,14 @@ return function (
         if ($pickupPointCode) {
             $url .= "&pickup_point_code=$pickupPointCode";
         }
+        $previousFirstName = htmlspecialchars((string) $previousOrder->get('firstname'));
+        $previousLastName = htmlspecialchars((string) $previousOrder->get('lastname'));
+        $previousAddress1 = htmlspecialchars((string) $previousOrder->get('address1'));
+        $previousAddress2WithoutTags = OrderDeliveryHelpers::removeLineBreakTags($previousOrder->get('address2'));
+        $previousAddress2 = htmlspecialchars($previousAddress2WithoutTags);
+        $previousPostalCode = htmlspecialchars((string) $previousOrder->get('postalcode'));
+        $previousCity = htmlspecialchars((string) $previousOrder->get('city'));
+
         $content .= '
         <div class="previous-order">
             <p>
@@ -623,10 +633,10 @@ return function (
                 (n°&nbsp;' . $previousOrder->get('id') . ').
             </p>
             <p>
-                ' . $previousOrder->get('firstname') . ' ' . $previousOrder->get('lastname') . '<br>
-                ' . $previousOrder->get('address1') . '<br>
-                ' . $previousOrder->get('address2') . '<br>
-                ' . $previousOrder->get('postalcode') . ' ' . $previousOrder->get('city') . '<br>
+                ' . $previousFirstName . ' ' . $previousLastName . '<br>
+                ' . $previousAddress1 . '<br>
+                ' . $previousAddress2 . '<br>
+                ' . $previousPostalCode . ' ' . $previousCity . '<br>
             </p>
             <p class="text-center">
                 <a href="' . $url . '" class="btn btn-info">Réutiliser cette adresse</a>
@@ -662,6 +672,17 @@ return function (
 
     $isPhoneRequired = $currentSite->getOption("order_phone_required");
 
+    $firstName = htmlspecialchars((string) $orderEntity->get('firstname'));
+    $lastName = htmlspecialchars((string) $orderEntity->get('lastname'));
+    $address1 = htmlspecialchars((string) $orderEntity->get('address1'));
+    $address2WithoutTags = OrderDeliveryHelpers::removeLineBreakTags($orderEntity->get('address2'));
+    $address2 = htmlspecialchars($address2WithoutTags);
+    $postalCode = htmlspecialchars((string) $orderEntity->get('postalcode'));
+    $city = htmlspecialchars((string) $orderEntity->get('city'));
+    $email = htmlspecialchars((string) $orderEntity->get('email'));
+    $phone = htmlspecialchars((string) $orderEntity->get('phone'));
+    $comment = htmlspecialchars((string) $orderEntity->get('comment'));
+
     $content .= '
     <form id="orderForm" method="post" class="order-delivery-form fieldset check ' . $form_class . '">
         <fieldset class="order-delivery-form__fieldset">
@@ -683,7 +704,7 @@ return function (
                     Prénom
                     <span class="required-field-indicator">*</span>
                 </label>
-                <input type="text" name="order_firstname" id="order_firstname" value="' . $orderEntity->get('firstname') . '" class="order-delivery-form__input" required />
+                <input type="text" name="order_firstname" id="order_firstname" value="' . $firstName . '" class="order-delivery-form__input" required />
             </div>
 
             <div class="order-delivery-form__field order-delivery-form__field--half">
@@ -691,7 +712,7 @@ return function (
                     Nom de famille
                     <span class="required-field-indicator">*</span>
                 </label>
-                <input type="text" name="order_lastname" id="order_lastname" value="' . $orderEntity->get('lastname') . '" class="order-delivery-form__input" style="text-transform : uppercase;" required />
+                <input type="text" name="order_lastname" id="order_lastname" value="' . $lastName . '" class="order-delivery-form__input" style="text-transform : uppercase;" required />
             </div>
 
             <div class="order-delivery-form__field">
@@ -699,7 +720,7 @@ return function (
                     Numéro et nom de rue
                     <span class="required-field-indicator">*</span>
                 </label>
-                <input type="text" name="order_address1" id="order_address1" value="' . $orderEntity->get('address1') . '" class="order-delivery-form__input" required />
+                <input type="text" name="order_address1" id="order_address1" value="' . $address1 . '" class="order-delivery-form__input" required />
             </div>
 
             <div class="order-delivery-form__field">
@@ -707,7 +728,7 @@ return function (
                     Complément d\'adresse
                     <small>(bât., BP, lieu-dit, etc.)</small>
                 </label>
-                <input type="text" name="order_address2" id="order_address2" value="' . $orderEntity->get('address2') . '" class="order-delivery-form__input" />
+                <input type="text" name="order_address2" id="order_address2" value="' . $address2 . '" class="order-delivery-form__input" />
             </div>
 
             <div class="order-delivery-form__field order-delivery-form__field--half">
@@ -715,7 +736,7 @@ return function (
                     Code postal
                     <span class="required-field-indicator">*</span>
                 </label>
-                <input type="text" name="order_postalcode" id="order_postalcode" value="' . $orderEntity->get('postalcode') . '" class="order-delivery-form__input" maxlength="16" required />
+                <input type="text" name="order_postalcode" id="order_postalcode" value="' . $postalCode . '" class="order-delivery-form__input" maxlength="16" required />
             </div>
 
             <div class="order-delivery-form__field order-delivery-form__field--half">
@@ -723,7 +744,7 @@ return function (
                     Ville
                      <span class="required-field-indicator">*</span>
                 </label>
-                <input type="text" name="order_city" id="order_city" value="' . $orderEntity->get('city') . '" class="order-delivery-form__input" required />
+                <input type="text" name="order_city" id="order_city" value="' . $city . '" class="order-delivery-form__input" required />
             </div>
 
             <div class="order-delivery-form__field">
@@ -731,7 +752,7 @@ return function (
                     Adresse e-mail
                      <span class="required-field-indicator">*</span>
                 </label>
-                <input type="email" name="order_email" id="order_email" value="' . $orderEntity->get('email') . '" class="order-delivery-form__input" required />
+                <input type="email" name="order_email" id="order_email" value="' . $email . '" class="order-delivery-form__input" required />
             </div>
 
             <div class="order-delivery-form__field">
@@ -743,7 +764,7 @@ return function (
                     type="text" 
                     name="order_phone" 
                     id="order_phone" 
-                    value="' . $orderEntity->get('phone') . '" 
+                    value="' . $phone . '" 
                     class="order-delivery-form__input"
                     ' . ($isPhoneRequired ? 'required' : '') . '
                 />
@@ -756,7 +777,7 @@ return function (
             <legend>Commentaires</legend>
             <p><small>À l\'intention du préparateur de la commande</small></p>
             <div class="order-delivery-form__field">
-                <textarea name="order_comment" maxlength="1024" class="order-delivery-form__textarea" id="order_comment" rows=5>' . $orderEntity->get('comment') . '</textarea>
+                <textarea name="order_comment" maxlength="1024" class="order-delivery-form__textarea" id="order_comment" rows=5>' . $comment . '</textarea>
             </div>
          </fieldset>
          
