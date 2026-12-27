@@ -226,6 +226,44 @@ class OrderControllerTest extends TestCase
      * @throws PropelException
      * @throws TransportExceptionInterface
      */
+    public function testUpdateActionEscapesCustomerNameInNotice()
+    {
+        // given
+        $controller = new OrderController();
+        $order = ModelFactory::createOrder(
+            firstName: "<img src=x onerror=alert(1)>",
+            lastName: "<b>Coade</b>",
+        );
+        $payload = json_encode(["payment_mode" => null, "tracking_number" => null]);
+        $request = new Request(content: $payload);
+        $currentUser = Mockery::mock(CurrentUser::class);
+        $currentUser->shouldReceive("authAdmin")->once()->andReturn();
+
+        // when
+        $response = $controller->updateAction(
+            $request,
+            Mockery::mock(CurrentSite::class),
+            $currentUser,
+            Mockery::mock(TemplateService::class),
+            Mockery::mock(Mailer::class),
+            urlGenerator: Mockery::mock(UrlGenerator::class),
+            id: $order->getId(),
+            action: "shipped",
+        );
+
+        // then
+        $responseBody = json_decode($response->getContent());
+        $this->assertStringContainsString(
+            "de &lt;img src=x onerror=alert(1)&gt; &lt;b&gt;Coade&lt;/b&gt; a été",
+            $responseBody->notice,
+        );
+    }
+
+    /**
+     * @throws InvalidEmailAddressException
+     * @throws PropelException
+     * @throws TransportExceptionInterface
+     */
     public function testUpdateActionToMarkOrderAsShippedWithTrackingNumber()
     {
         // given
