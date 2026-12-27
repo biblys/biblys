@@ -451,4 +451,12 @@ class OrderDeliveryHelpers
             }
         }
     }
+
+    // Some stored addresses contain literal <br /> tags
+    public static function removeLineBreakTags(?string $text): string
+    {
+        $textWithoutTags = preg_replace('#<br\s*/?>#i', ' ', (string) $text);
+
+        return trim($textWithoutTags);
+    }
 }
