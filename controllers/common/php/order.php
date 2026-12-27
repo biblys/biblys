@@ -108,16 +108,27 @@ return function (
             $country = $country->get('name');
         }
 
-        if (!empty($o["order_address2"])) $o["order_address2"] = $o["order_address2"] . '<br />';
+        $firstName = htmlspecialchars((string) $o["order_firstname"]);
+        $lastName = htmlspecialchars((string) $o["order_lastname"]);
+        $address1 = htmlspecialchars((string) $o["order_address1"]);
+        // Some stored addresses contain literal <br /> tags
+        $address2WithoutTags = preg_replace('#<br\s*/?>#i', ' ', (string) $o["order_address2"]);
+        $address2 = htmlspecialchars(trim($address2WithoutTags));
+        $postalCode = htmlspecialchars((string) $o["order_postalcode"]);
+        $city = htmlspecialchars((string) $o["order_city"]);
+        $email = htmlspecialchars((string) $o["order_email"]);
+        $phone = htmlspecialchars((string) $orderEntity->get("phone"));
+        $pickupPointCode = htmlspecialchars((string) $orderEntity->get("mondial_relay_pickup_point_code"));
+        if (!empty($address2)) $address2 .= '<br />';
 
         if (in_array($orderEntity->get("shipping_mode"), ["normal", "colissimo"])) {
             $content .= '
                 <h4>Adresse de livraison</h4>
                 <p>
-                    ' . $o["order_firstname"] . ' ' . $o["order_lastname"] . '<br />
-                    ' . $o["order_address1"] . '<br />
-                    ' . $o["order_address2"] . '
-                    ' . $o["order_postalcode"] . ' ' . $o["order_city"] . '<br />
+                    ' . $firstName . ' ' . $lastName . '<br />
+                    ' . $address1 . '<br />
+                    ' . $address2 . '
+                    ' . $postalCode . ' ' . $city . '<br />
                     ' . $country . '
                 </p>
             ';
@@ -139,27 +150,27 @@ return function (
                     $content .= '
                         <h4>Adresse de livraison</h4>
                         <p>            
-                            ' . $o["order_firstname"] . ' ' . $o["order_lastname"] . '<br />
-                            Point Mondial Relay n° ' . $orderEntity->get("mondial_relay_pickup_point_code") . '<br>
+                            ' . $firstName . ' ' . $lastName . '<br />
+                            Point Mondial Relay n° ' . $pickupPointCode . '<br>
                             <strong>' . $pickupPoint->name . '</strong><br />
                             ' . $pickupPoint->address . '<br />
                             ' . $pickupPoint->postalCode . ' ' . $pickupPoint->city . '
                         </p>
                     ';
                 } catch (\DansMaCulotte\MondialRelay\Exceptions\Exception) {
-                    $content .= '<p>Point Mondial Relay inconnu (n° '.$orderEntity->get("mondial_relay_pickup_point_code").').</p>';
+                    $content .= '<p>Point Mondial Relay inconnu (n° ' . $pickupPointCode . ').</p>';
                 } catch (SoapFault) {
-                    $content .= '<p>Le service Mondial Relay est momentanément indisponible. Point relais n° ' . $orderEntity->get("mondial_relay_pickup_point_code") . '.</p>';
+                    $content .= '<p>Le service Mondial Relay est momentanément indisponible. Point relais n° ' . $pickupPointCode . '.</p>';
                 }
             }
 
             $content .= '
                 <h4>Adresse de facturation</h4>
                 <p>
-                    ' . $o["order_firstname"] . ' ' . $o["order_lastname"] . '<br />
-                    ' . $o["order_address1"] . '<br />
-                    ' . $o["order_address2"] . '
-                    ' . $o["order_postalcode"] . ' ' . $o["order_city"] . '<br />
+                    ' . $firstName . ' ' . $lastName . '<br />
+                    ' . $address1 . '<br />
+                    ' . $address2 . '
+                    ' . $postalCode . ' ' . $city . '<br />
                     ' . $country . '
                 </p>
             ';
@@ -167,25 +178,27 @@ return function (
             $content .= '
                 <h4>Coordonnées</h4>
                 <p>
-                    ' . $o["order_firstname"] . ' ' . $o["order_lastname"] . '<br />
-                    ' . $o["order_address1"] . '<br />
-                    ' . $o["order_address2"] . '
-                    ' . $o["order_postalcode"] . ' ' . $o["order_city"] . '<br />
+                    ' . $firstName . ' ' . $lastName . '<br />
+                    ' . $address1 . '<br />
+                    ' . $address2 . '
+                    ' . $postalCode . ' ' . $city . '<br />
                     ' . $country . '
                 </p>
             ';
         }
 
-        $content .= '<p><a href="mailto:' . $o["order_email"] . '">' . $o["order_email"] . '</a></p>';
+        $content .= '<p><a href="mailto:' . $email . '">' . $email . '</a></p>';
 
         if ($orderEntity->has("phone")) {
-            $content .= '<p>Tel: ' . $orderEntity->get("phone") . '</p>';
+            $content .= '<p>Tel: ' . $phone . '</p>';
         }
 
         if ($orderEntity->has('comment') && $currentUserService->isAdmin()) {
+            $escapedComment = htmlspecialchars($orderEntity->get('comment'));
+            $commentWithLineBreaks = nl2br($escapedComment);
             $content .= '
                 <h4>Commentaire du client</h4>
-                <p>' . nl2br($orderEntity->get('comment')) . '</p>
+                <p>' . $commentWithLineBreaks . '</p>
             ';
         }
 
