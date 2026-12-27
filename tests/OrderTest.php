@@ -22,6 +22,7 @@
 
 use Biblys\Legacy\LegacyCodeHelper;
 use Biblys\Service\CurrentUser;
+use Biblys\Service\Mailer;
 use Biblys\Test\EntityFactory;
 use Biblys\Test\ModelFactory;
 use Model\AlertQuery;
@@ -652,5 +653,33 @@ class OrderTest extends PHPUnit\Framework\TestCase
             ->filterByArticleId($article->getId())
             ->findOne();
         $this->assertNotNull($alert, "L'alerte d'un autre utilisateur ne doit pas être supprimée.");
+    }
+
+    /**
+     * @throws Exception
+     * @throws TransportExceptionInterface
+     */
+    public function testFollowUpEscapesCustomerName()
+    {
+        // given
+        $order = EntityFactory::createOrder(firstName: "<b>Marie</b>");
+
+        $sentContent = null;
+        $mailer = Mockery::mock(Mailer::class);
+        $mailer->shouldReceive("send")->andReturnUsing(
+            function (string $to, string $subject, string $body) use (&$sentContent) {
+                $sentContent = $body;
+                return true;
+            }
+        );
+        $om = new OrderManager();
+        $mailerProperty = new ReflectionProperty(EntityManager::class, "mailer");
+        $mailerProperty->setValue($om, $mailer);
+
+        // when
+        $om->followUp($order);
+
+        // then
+        $this->assertStringContainsString("<p>Bonjour &lt;b&gt;Marie&lt;/b&gt;,</p>", $sentContent);
     }
 }
