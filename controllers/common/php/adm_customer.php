@@ -88,6 +88,11 @@ if (isset($_GET['updated'])) {
     $message = '<p class="success">Le client a bien été mis à jour.</p>';
 }
 
+$lastName = htmlspecialchars((string) $customer->get('customer_last_name'));
+$firstName = htmlspecialchars((string) $customer->get('customer_first_name'));
+$email = htmlspecialchars((string) $customer->get('customer_email'));
+$phone = htmlspecialchars((string) $customer->get('customer_phone'));
+
 $content = '
     <h1><i class="fa fa-user"></i> '.$pageTitle.'</h1>
 
@@ -108,22 +113,22 @@ $content = '
 
             <p>
                 <label for="customer_last_name">Nom :</label>
-                <input type="text" name="customer_last_name" id="customer_last_name" value="'.$customer->get('customer_last_name').'" autofocus required>
+                <input type="text" name="customer_last_name" id="customer_last_name" value="'.$lastName.'" autofocus required>
             </p>
 
             <p>
                 <label for="customer_first_name">Prénom :</label>
-                <input type="text" name="customer_first_name" id="customer_first_name" value="'.$customer->get('customer_first_name').'">
+                <input type="text" name="customer_first_name" id="customer_first_name" value="'.$firstName.'">
             </p>
 
             <p>
                 <label for="customer_email">Adresse e-mail :</label>
-                <input type="email" name="customer_email" id="customer_email" value="'.$customer->get('customer_email').'" class="verylong">
+                <input type="email" name="customer_email" id="customer_email" value="'.$email.'" class="verylong">
             </p>
 
             <p>
                 <label for="customer_phone">Téléphone :</label>
-                <input type="text" name="customer_phone" id="customer_phone" value="'.$customer->get('customer_phone').'">
+                <input type="text" name="customer_phone" id="customer_phone" value="'.$phone.'">
             </p>
 
             <p>

@@ -482,11 +482,13 @@ return function (
                     $customerIdentity = trim($x["customer_first_name"] . " " . $x["customer_last_name"]);
                 }
 
+                $escapedCustomerIdentity = htmlspecialchars($customerIdentity);
+
                 $line .= '<tr>
                 <td colspan="10">
                     <span class="fa fa-user"></span> 
                     Client : <a href="/pages/adm_customer?id=' . $x['customer_id'] . '">
-                        ' . $customerIdentity . '
+                        ' . $escapedCustomerIdentity . '
                     </a>
                 </td>
             </tr>';
