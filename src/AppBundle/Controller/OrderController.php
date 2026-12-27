@@ -186,6 +186,8 @@ class OrderController extends Controller
 
         /** @var \Model\Base\Order $order */
         $order = OrderQuery::create()->findPk($id);
+        $customerName = "{$order->getFirstname()} {$order->getLastname()}";
+        $escapedCustomerName = htmlspecialchars($customerName);
 
         $requestBody = json_decode($request->getContent());
 
@@ -213,7 +215,7 @@ class OrderController extends Controller
                 markOrderAsPaidUsecase: $markOrderAsPaidUsecase,
             );
             $usecase->execute($order, $payment, sendConfirmationEmail: true);
-            $notice = 'La commande n°&nbsp;'.$orderEntity->get('id').' de '.$orderEntity->get('firstname').' '.$orderEntity->get('lastname').' a été marquée comme payée.';
+            $notice = 'La commande n°&nbsp;'.$orderEntity->get('id').' de '.$escapedCustomerName.' a été marquée comme payée.';
         }
 
         if ($action === "shipped") {
@@ -225,12 +227,12 @@ class OrderController extends Controller
             $markOrderAsPaidUsecase = new MarkOrderAsShippedUsecase($currentSite, $templateService, $mailer);
             $markOrderAsPaidUsecase->execute($order, $trackingNumber);
 
-            $notice = "La commande n°&nbsp;{$order->getId()} de {$order->getFirstname()} {$order->getLastname()} a été marquée comme expédiée.";
+            $notice = "La commande n°&nbsp;{$order->getId()} de $escapedCustomerName a été marquée comme expédiée.";
         }
 
         if ($action == 'followup') {
             $om->followUp($orderEntity);
-            $notice = 'Le client '.$orderEntity->get('firstname').' '.$orderEntity->get('lastname').' a été relancée pour la commande n°&nbsp;'.$orderEntity->get('id').'.';
+            $notice = 'Le client '.$escapedCustomerName.' a été relancée pour la commande n°&nbsp;'.$orderEntity->get('id').'.';
         } elseif ($action == 'cancel') {
             try {
                 $cancelOrderUsecase = new CancelOrderUsecase(new PaymentRepository(), $mailer);
@@ -238,7 +240,7 @@ class OrderController extends Controller
             } catch (BusinessRuleException $e) {
                 throw new BadRequestHttpException($e->getMessage());
             }
-            $notice = 'La commande n°&nbsp;'.$orderEntity->get('id').' de '.$orderEntity->get('firstname').' '.$orderEntity->get('lastname').' a été annulée.';
+            $notice = 'La commande n°&nbsp;'.$orderEntity->get('id').' de '.$escapedCustomerName.' a été annulée.';
         }
 
         /** @var Order $orderEntity */
