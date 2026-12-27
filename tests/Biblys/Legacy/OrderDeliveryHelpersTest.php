@@ -799,6 +799,90 @@ class OrderDeliveryHelpersTest extends TestCase
     }
 
     /**
+     * @throws InvalidEmailAddressException
+     * @throws PropelException
+     * @throws TransportExceptionInterface
+     * @throws Exception
+     */
+    public function testSendOrderConfirmationMailEscapesCustomerInput()
+    {
+        // given
+        $site = ModelFactory::createSite();
+        $currentSite = Mockery::mock(CurrentSite::class);
+        $currentSite->shouldReceive("getSite")->andReturn($site);
+        $currentSite->shouldReceive("getOption")->andReturn(null);
+        $order = ModelFactory::createOrder(
+            firstName: "<b>Silas</b>",
+            lastName: "<i>Coade</i>",
+            address1: "<u>1 rue de la Fissure</u>",
+            address2: "<s>Bâtiment A</s><br />Appartement 2",
+            postalCode: "<p>33",
+            city: "<em>Bordeaux</em>",
+        );
+        $order->setTitle("<q>Mx</q>");
+        $order->setComment("<script>alert(1)</script>\nMerci");
+        $order->save();
+
+        $sentBodies = [];
+        $mailer = Mockery::mock(Mailer::class);
+        $mailer->shouldReceive("send")->andReturnUsing(
+            function (string $to, string $subject, string $body) use (&$sentBodies) {
+                $sentBodies[] = $body;
+                return true;
+            }
+        );
+
+        // when
+        OrderDeliveryHelpers::sendOrderConfirmationMail($order, null, $mailer, $currentSite, false, null);
+
+        // then
+        $body = $sentBodies[0];
+        $this->assertStringContainsString("<p>Bonjour &lt;b&gt;Silas&lt;/b&gt;,</p>", $body);
+        $this->assertStringContainsString("&lt;q&gt;Mx&lt;/q&gt; &lt;b&gt;Silas&lt;/b&gt; &lt;i&gt;Coade&lt;/i&gt;<br />", $body);
+        $this->assertStringContainsString("&lt;u&gt;1 rue de la Fissure&lt;/u&gt;<br />", $body);
+        $this->assertStringContainsString("&lt;s&gt;Bâtiment A&lt;/s&gt; Appartement 2<br>", $body);
+        $this->assertStringContainsString("&lt;p&gt;33 &lt;em&gt;Bordeaux&lt;/em&gt;<br />", $body);
+        $this->assertStringContainsString("&lt;script&gt;alert(1)&lt;/script&gt;<br />\nMerci", $body);
+    }
+
+    /**
+     * @throws InvalidEmailAddressException
+     * @throws PropelException
+     * @throws TransportExceptionInterface
+     * @throws Exception
+     */
+    public function testSendOrderConfirmationMailEscapesPickupPointCode()
+    {
+        // given
+        $site = ModelFactory::createSite();
+        $currentSite = Mockery::mock(CurrentSite::class);
+        $currentSite->shouldReceive("getSite")->andReturn($site);
+        $currentSite->shouldReceive("getOption")->andReturn(null);
+        $shipping = EntityFactory::createShipping(type: "mondial-relay", mode: "Mondial Relay", fee: 999);
+        $order = ModelFactory::createOrder(
+            firstName: "<b>Silas</b>",
+            mondialRelayPickupPointCode: "<b>1</b>",
+        );
+
+        $sentBodies = [];
+        $mailer = Mockery::mock(Mailer::class);
+        $mailer->shouldReceive("send")->andReturnUsing(
+            function (string $to, string $subject, string $body) use (&$sentBodies) {
+                $sentBodies[] = $body;
+                return true;
+            }
+        );
+
+        // when
+        OrderDeliveryHelpers::sendOrderConfirmationMail($order, $shipping, $mailer, $currentSite, false, null);
+
+        // then
+        $body = $sentBodies[0];
+        $this->assertStringContainsString("&lt;b&gt;Silas&lt;/b&gt; Coade<br />", $body);
+        $this->assertStringContainsString("Point Mondial Relay n° &lt;b&gt;1&lt;/b&gt;", $body);
+    }
+
+    /**
      * @throws PropelException
      * @throws Exception
      */

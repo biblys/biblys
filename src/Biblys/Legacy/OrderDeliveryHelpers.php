@@ -310,31 +310,43 @@ class OrderDeliveryHelpers
             ';
         }
 
+        $title = htmlspecialchars((string) $order->getTitle());
+        $firstName = htmlspecialchars((string) $order->getFirstname());
+        $lastName = htmlspecialchars((string) $order->getLastname());
+
         $mailAddressType = '<p><strong>Adresse d’expédition :</strong></p>';
         if ($shipping && $shipping->get("type") === ShippingOption::PICKUP_TYPE) {
             $mailAddressType = '<p>Vous avez choisi le retrait en magasin. Vous serez averti par courriel lorsque votre commande sera disponible.</p><p><strong>Adresse de facturation :</strong></p>';
         }
 
+        $address1 = htmlspecialchars((string) $order->getAddress1());
+        $address2WithoutTags = self::removeLineBreakTags($order->getAddress2());
+        $address2 = htmlspecialchars($address2WithoutTags);
+        $postalCode = htmlspecialchars((string) $order->getPostalcode());
+        $city = htmlspecialchars((string) $order->getCity());
+
         $shippingAddress = '<p>
-                        ' . $order->getTitle() . ' ' . $order->getFirstname() . ' ' . $order->getLastname() . '<br />
-                        ' . $order->getAddress1() . '<br />
-                        ' . ($order->getAddress2() ? $order->getAddress2() . '<br>' : null) . '
-                        ' . $order->getPostalcode() . ' ' . $order->getCity() . '<br />
+                        ' . $title . ' ' . $firstName . ' ' . $lastName . '<br />
+                        ' . $address1 . '<br />
+                        ' . ($address2 ? $address2 . '<br>' : null) . '
+                        ' . $postalCode . ' ' . $city . '<br />
                         ' . $order->getCountry()->getName() . '
                     </p>';
 
         $orderUrl = 'https://' . $_SERVER['HTTP_HOST'] . '/order/' . $order->getSlug();
         if ($shipping && $shipping->get("type") === "mondial-relay") {
+            $pickupPointCode = htmlspecialchars((string) $order->getMondialRelayPickupPointCode());
             $shippingAddress = '<p>
-                        ' . $order->getFirstname() . ' ' . $order->getLastname() . '<br />
-                        Point Mondial Relay n° '.$order->getMondialRelayPickupPointCode().'
+                        ' . $firstName . ' ' . $lastName . '<br />
+                        Point Mondial Relay n° '.$pickupPointCode.'
                         <a href="' . $orderUrl . '">Plus d’infos</a>
                     </p>';
         }
 
         $mailComment = null;
         if ($order->getComment()) {
-            $mailComment = '<p><strong>Commentaire du client :</strong></p><p>' . nl2br($order->getComment()) . '</p>';
+            $escapedComment = htmlspecialchars($order->getComment());
+            $mailComment = '<p><strong>Commentaire du client :</strong></p><p>' . nl2br($escapedComment) . '</p>';
         }
 
         $termsLink = null;
@@ -359,7 +371,7 @@ class OrderDeliveryHelpers
                     </style>
                 </head>
                 <body>
-                    <p>Bonjour ' . $order->getFirstname() . ',</p>
+                    <p>Bonjour ' . $firstName . ',</p>
 
                     ' . $confirmationSentence . '
 
