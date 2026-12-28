@@ -8,14 +8,15 @@
       "enabled": true
     },
     {
-      "matchManagers": ["composer"],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchManagers": ["composer", "npm"],
+      "matchUpdateTypes": ["patch"],
       "matchCurrentVersion": "!/^0/",
-      "automerge": true
+      "automerge": true,
+      "automergeType": "branch"
     },
     {
-      "matchManagers": ["npm"],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchManagers": ["composer", "npm"],
+      "matchUpdateTypes": ["minor"],
       "matchCurrentVersion": "!/^0/",
       "automerge": true
     }
