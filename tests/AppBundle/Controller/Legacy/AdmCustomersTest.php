@@ -74,4 +74,23 @@ class AdmCustomersTest extends TestCase
         $this->assertStringContainsString("3", $response->getContent());
         $this->assertStringContainsString("29,97&nbsp;&euro;", $response->getContent());
     }
+
+    /**
+     * @throws PropelException
+     * @throws Exception
+     */
+    public function testEscapesCustomerNameInList(): void
+    {
+        // given
+        $controller = $this->getController();
+        $templateService = Helpers::getTemplateService();
+        ModelFactory::createCustomer(firstName: "<script>alert(1)</script>", lastName: "Honnête");
+
+        // when
+        $response = $controller(new Request(), $templateService);
+
+        // then
+        $this->assertStringNotContainsString("<script>alert(1)</script>", $response->getContent());
+        $this->assertStringContainsString("&lt;script&gt;alert(1)&lt;/script&gt; Honnête", $response->getContent());
+    }
 }

@@ -70,10 +70,12 @@ return function (Request $request, TemplateService $templateService): Response {
             $user = trim($s["customer_first_name"] . ' ' . $s["customer_last_name"]);
         }
 
+        $escapedUser = htmlspecialchars($user);
+
         $customersHtml[] = '
             <tr>
                 <td class="right">' . $customerRank . '.</td>
-                <td><a href="/pages/adm_customer?id=' . $s['customer_id'] . '">' . $user . '</a></td>
+                <td><a href="/pages/adm_customer?id=' . $s['customer_id'] . '">' . $escapedUser . '</a></td>
                 <td class="right"><a href="/pages/adm_orders_shop?customer_id=' . $s["customer_id"] . '&date1=2001-01-01&date2=' . date('Y-m-d') . '">' . $s["num"] . '</a></td>
                 <td class="right" style="width: 100px;">' . price($s["CA"], 'EUR') . '</td>
                 <td class="center">

@@ -506,8 +506,9 @@ class OrderManager extends EntityManager
 
         // Send mail
         $subject = "Commande n°".$order->get('id')." : relance";
+        $firstName = htmlspecialchars((string) $order->get('firstname'));
         $content = '
-            <p>Bonjour '.$order->get('firstname').',</p>
+            <p>Bonjour '.$firstName.',</p>
 
             <p>
                 Vous avez passé une commande chez <a href="http://'.$globalSite->get('domain').'/">'.$globalSite->get('title').'</a> le '._date($order->get('created'), 'd/m/Y').' qui n\'a pas encore été payée.<br>

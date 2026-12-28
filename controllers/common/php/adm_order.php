@@ -175,7 +175,8 @@ return function (Request $request, UrlGenerator $urlGenerator, Mailer $mailer): 
     if ($customer) {
         $customerId = $customer->get('id');
         $customerName = trim($customer->get('first_name') . ' ' . $customer->get('last_name'));
-        $customerLink = '<a href="/pages/adm_customer?id=' . $customerId . '">' . $customerName . '</a>';
+        $escapedCustomerName = htmlspecialchars($customerName);
+        $customerLink = '<a href="/pages/adm_customer?id=' . $customerId . '">' . $escapedCustomerName . '</a>';
     }
     $customerReadonly = $customer ? '' : ' readonly';
 
@@ -320,37 +321,37 @@ return function (Request $request, UrlGenerator $urlGenerator, Mailer $mailer): 
             <div class="form-group row">
                 <label for="order_firstname" class="col-sm-3 col-form-label">Prénom</label>
                 <div class="col-sm-4">
-                    <input type="text" name="order_firstname" id="order_firstname" value="' . $o["order_firstname"] . '" class="form-control" />
+                    <input type="text" name="order_firstname" id="order_firstname" value="' . htmlspecialchars((string) $o["order_firstname"]) . '" class="form-control" />
                 </div>
             </div>
             <div class="form-group row">
                 <label for="order_lastname" class="col-sm-3 col-form-label">Nom</label>
                 <div class="col-sm-4">
-                    <input type="text" name="order_lastname" id="order_lastname" value="' . $o["order_lastname"] . '" class="form-control" />
+                    <input type="text" name="order_lastname" id="order_lastname" value="' . htmlspecialchars((string) $o["order_lastname"]) . '" class="form-control" />
                 </div>
             </div>
             <div class="form-group row">
                 <label for="order_address1" class="col-sm-3 col-form-label">Adresse 1</label>
                 <div class="col-sm-5">
-                    <input type="text" name="order_address1" id="order_address1" value="' . $o["order_address1"] . '" class="form-control" />
+                    <input type="text" name="order_address1" id="order_address1" value="' . htmlspecialchars((string) $o["order_address1"]) . '" class="form-control" />
                 </div>
             </div>
             <div class="form-group row">
                 <label for="order_address2" class="col-sm-3 col-form-label">Adresse 2</label>
                 <div class="col-sm-5">
-                    <input type="text" name="order_address2" id="order_address2" value="' . $o["order_address2"] . '" class="form-control" />
+                    <input type="text" name="order_address2" id="order_address2" value="' . htmlspecialchars((string) $o["order_address2"]) . '" class="form-control" />
                 </div>
             </div>
             <div class="form-group row">
                 <label for="order_postalcode" class="col-sm-3 col-form-label">Code postal</label>
                 <div class="col-sm-3">
-                    <input type="text" name="order_postalcode" id="order_postalcode" value="' . $o["order_postalcode"] . '" class="form-control" />
+                    <input type="text" name="order_postalcode" id="order_postalcode" value="' . htmlspecialchars((string) $o["order_postalcode"]) . '" class="form-control" />
                 </div>
             </div>
             <div class="form-group row">
                 <label for="order_city" class="col-sm-3 col-form-label">Ville</label>
                 <div class="col-sm-4">
-                    <input type="text" name="order_city" id="order_city" value="' . $o["order_city"] . '" class="form-control" />
+                    <input type="text" name="order_city" id="order_city" value="' . htmlspecialchars((string) $o["order_city"]) . '" class="form-control" />
                 </div>
             </div>
             <div class="form-group row">
@@ -365,13 +366,13 @@ return function (Request $request, UrlGenerator $urlGenerator, Mailer $mailer): 
             <div class="form-group row">
                 <label for="order_phone" class="col-sm-3 col-form-label">Téléphone</label>
                 <div class="col-sm-4">
-                    <input type="text" name="order_phone" id="order_phone" value="' . $o["order_phone"] . '" class="form-control" />
+                    <input type="text" name="order_phone" id="order_phone" value="' . htmlspecialchars((string) $o["order_phone"]) . '" class="form-control" />
                 </div>
             </div>
             <div class="form-group row">
                 <label for="order_email" class="col-sm-3 col-form-label">E-mail</label>
                 <div class="col-sm-5">
-                    <input type="text" name="order_email" id="order_email" value="' . $o["order_email"] . '" class="form-control" />
+                    <input type="text" name="order_email" id="order_email" value="' . htmlspecialchars((string) $o["order_email"]) . '" class="form-control" />
                 </div>
             </div>
         </fieldset>
