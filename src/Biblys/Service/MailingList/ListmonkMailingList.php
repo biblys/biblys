@@ -20,6 +20,8 @@ namespace Biblys\Service\MailingList;
 
 use Biblys\Service\Config;
 use Biblys\Service\MailingList\Exception\InvalidEmailAddressException;
+use Egulias\EmailValidator\EmailValidator;
+use Egulias\EmailValidator\Validation\RFCValidation;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\GuzzleException;
@@ -188,12 +190,22 @@ class ListmonkMailingList implements MailingListInterface
 
     /**
      * @throws GuzzleException
+     * @throws InvalidEmailAddressException
      */
     private function _getSubscriberByEmail(string $emailAddress): ?array
     {
+        $validator = new EmailValidator();
+        $validation = new RFCValidation();
+        $isValidAddress = $validator->isValid($emailAddress, $validation);
+        if (!$isValidAddress) {
+            throw new InvalidEmailAddressException("L'adresse $emailAddress n'est pas valide.");
+        }
+
+        // Listmonk evaluates this parameter as raw SQL and offers no parameter binding.
+        $quotedEmailAddress = str_replace("'", "''", $emailAddress);
         $response = $this->client->get("api/subscribers", [
             'query' => [
-                'query' => "subscribers.email = '$emailAddress'",
+                'query' => "subscribers.email = '$quotedEmailAddress'",
                 'per_page' => 1,
             ],
         ]);
