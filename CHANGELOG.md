@@ -1,5 +1,18 @@
 # Historique des modifications
 
+## 3.19.4 (1er janvier 2027)
+
+### Sécurité
+
+- Corriger des injections SQL
+- Corriger des failles XSS
+- Demander une confirmation avant de créer un compte depuis un lien reçu par e-mail
+- Mettre à jour des dépendances vulnérables
+
+### Corrections
+
+- Inclure les ventes du 31 décembre dans les ventes annuelles par article
+
 ## 3.19.3 (27 décembre 2026)
 
 ### Sécurité
