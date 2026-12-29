@@ -3113,16 +3113,16 @@
         },
         {
             "name": "payplug/payplug-php",
-            "version": "4.2.0",
+            "version": "4.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payplug/payplug-php.git",
-                "reference": "ca089936ea5e442785465db6046ae88406a8db03"
+                "reference": "5553ffca9a8e63ff4818826a4a4a86d84d4ef9ba"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payplug/payplug-php/zipball/ca089936ea5e442785465db6046ae88406a8db03",
-                "reference": "ca089936ea5e442785465db6046ae88406a8db03",
+                "url": "https://api.github.com/repos/payplug/payplug-php/zipball/5553ffca9a8e63ff4818826a4a4a86d84d4ef9ba",
+                "reference": "5553ffca9a8e63ff4818826a4a4a86d84d4ef9ba",
                 "shasum": ""
             },
             "require": {
@@ -3162,9 +3162,10 @@
             "homepage": "https://www.payplug.com",
             "support": {
                 "issues": "https://github.com/payplug/payplug-php/issues",
-                "source": "https://github.com/payplug/payplug-php/tree/4.2.0"
+                "source": "https://github.com/payplug/payplug-php/tree/4.2.1"
             },
-            "time": "2015-05-06T00:00:00+00:00"
+            "time": "2015-05-06T00:00:00+00:00",
+            "published-time": "2026-12-29T09:24:50+00:00"
         },
         {
             "name": "php-http/discovery",
