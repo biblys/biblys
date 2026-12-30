@@ -30,6 +30,10 @@ export default class Shipping {
         const loader = new Biblys.Notification('Ajout en cours…', { loader: true, sticky: true });
         this.send(form).then(fee => {
           loader.remove();
+          if (!fee) {
+            return;
+          }
+
           newRangeForm.innerHTML = '';
           this.fees.push(fee);
           this.render();
@@ -75,7 +79,7 @@ export default class Shipping {
       .then(response => response.json())
       .then(data => {
         if (data.error) {
-          throw data.error;
+          throw new Error(data.error.message);
         }
 
         return data;
@@ -358,6 +362,10 @@ export default class Shipping {
     );
     this.send(form).then(fee => {
       loader.remove();
+      if (!fee) {
+        return;
+      }
+
       rangeEditRow.remove();
 
       // Update fee in table

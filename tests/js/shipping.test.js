@@ -25,6 +25,7 @@ async function renderShippingTable(updatedOption) {
   document.body.innerHTML = `
     <table id="shipping-table"><tbody></tbody></table>
     <button id="add-range"></button>
+    <div id="new-range-form"></div>
   `;
   window.fetch = vi.fn((url, { method } = {}) => {
     if (url === '/api/admin/shipping/zones') return respondWith([{ id: 1, name: 'France' }]);
@@ -64,5 +65,55 @@ describe('shipping options table', () => {
     expect(shipping.fees.map(fee => fee.id)).toEqual([2]);
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain('2.00 €');
+  });
+
+  it('keeps the table and the form when the update is refused', async () => {
+    // given
+    const message = 'Veuillez recharger la page.';
+    const removeLoader = vi.fn();
+    window.Biblys.Notification = class { remove = removeLoader; };
+    await renderShippingTable({ error: { message } });
+    document.querySelector('[aria-label^="modifier"]').parentElement.click();
+    const form = await vi.waitFor(() => {
+      const editForm = document.querySelector('#shipping-table form');
+      expect(editForm).not.toBeNull();
+      return editForm;
+    });
+
+    // when
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+
+    // then
+    await vi.waitFor(() => expect(removeLoader).toHaveBeenCalled());
+    expect(window._alert).toHaveBeenCalledWith(new Error(message));
+    expect(document.querySelector('#shipping-table tbody').textContent).toContain('1.00 €');
+    expect(document.querySelector('#shipping-table form')).not.toBeNull();
+  });
+
+  it('keeps the table and the form when the creation is refused', async () => {
+    // given
+    const message = 'Une erreur est survenue.';
+    const removeLoader = vi.fn();
+    window.Biblys.Notification = class { remove = removeLoader; };
+    const shipping = await renderShippingTable(option);
+    window.fetch = vi.fn((url) => {
+      if (url === '/api/admin/shipping/zones') return respondWith([{ id: 1, name: 'France' }]);
+      return respondWith({ error: { message } });
+    });
+    document.querySelector('#add-range').click();
+    const form = await vi.waitFor(() => {
+      const addForm = document.querySelector('#new-range-form form');
+      expect(addForm).not.toBeNull();
+      return addForm;
+    });
+
+    // when
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+
+    // then
+    await vi.waitFor(() => expect(removeLoader).toHaveBeenCalled());
+    expect(window._alert).toHaveBeenCalledWith(new Error(message));
+    expect(shipping.fees).toHaveLength(1);
+    expect(document.querySelector('#new-range-form form')).not.toBeNull();
   });
 });
