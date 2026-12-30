@@ -37,6 +37,23 @@ class ShippingOption extends BaseShippingOption
 {
     public const PICKUP_TYPE = "magasin";
 
+    /**
+     * A missing comment and an empty one are the same: switching from one to
+     * the other must not count as a change, which would version the option.
+     */
+    public function setInfo($newInfo)
+    {
+        $currentInfo = $this->getInfo();
+        $isCurrentInfoEmpty = $currentInfo === null || $currentInfo === "";
+        $isNewInfoEmpty = $newInfo === null || $newInfo === "";
+
+        if ($isCurrentInfoEmpty && $isNewInfoEmpty) {
+            return $this;
+        }
+
+        return parent::setInfo($newInfo);
+    }
+
     public function isCompliantWithFrenchLaw(): bool
     {
         if ($this->getType() === self::PICKUP_TYPE) {
