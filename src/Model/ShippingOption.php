@@ -68,22 +68,39 @@ class ShippingOption extends BaseShippingOption
     }
 
     /**
+     * @throws PropelException
+     */
+    public function isUsedByOrders(): bool
+    {
+        return $this->countOrdersWithThisOption() > 0;
+    }
+
+    /**
      * @throws CannotDeleteShippingFeeUsedByOrders
+     * @throws PropelException
      */
     public function preDelete(?ConnectionInterface $con = null): bool
     {
-        $orderUsingThisShippingFee = OrderQuery::create()
-            ->filterByShippingId($this->getId())
-            ->count();
+        $orderCount = $this->countOrdersWithThisOption();
 
-        if ($orderUsingThisShippingFee > 0) {
+        if ($orderCount > 0) {
             throw new CannotDeleteShippingFeeUsedByOrders(
                 "Vous ne pouvez pas supprimer cette option d'expédition car " .
-                "elle est utilisée par $orderUsingThisShippingFee commande(s), " .
+                "elle est utilisée par $orderCount commande(s), " .
                 "mais vous pouvez l'archiver."
             );
         }
 
         return parent::preDelete($con);
+    }
+
+    /**
+     * @throws PropelException
+     */
+    private function countOrdersWithThisOption(): int
+    {
+        return OrderQuery::create()
+            ->filterByShippingId($this->getId())
+            ->count();
     }
 }
