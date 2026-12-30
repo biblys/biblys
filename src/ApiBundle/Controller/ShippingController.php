@@ -18,7 +18,6 @@
 
 namespace ApiBundle\Controller;
 
-use Biblys\Service\Config;
 use Biblys\Service\CurrentSite;
 use Biblys\Service\CurrentUser;
 use Exception;
@@ -73,10 +72,9 @@ class ShippingController extends Controller
      * @throws PropelException
      * @throws Exception
      */
-    public function createAction(Request $request, Config $config, CurrentUser $currentUser): JsonResponse
+    public function createAction(Request $request, CurrentUser $currentUser): JsonResponse
     {
         $currentUser->authAdmin();
-        $currentSite = CurrentSite::buildFromConfig($config);
 
         $data = self::_getDataFromRequest($request);
 
