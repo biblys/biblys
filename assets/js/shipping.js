@@ -380,31 +380,35 @@ export default class Shipping {
   async showRangeEditForm(range, tr) {
     const rangeEditRow = createElementFromHTML('<tr></tr>');
     const rangeEditCell = createElementFromHTML('<td colspan=8></td>');
-    const form = await this.renderForm(range, event => {
-      event.preventDefault();
-      const loader = new Biblys.Notification(
-        `Mise à jour de <strong>${range.mode}</strong> en cours…`,
-        {
-          loader: true,
-          sticky: true
-        }
-      );
-      this.send(form).then(fee => {
-        loader.remove();
-        rangeEditRow.remove();
-
-        // Update fee in table
-        const updatedRangeIndex = this.fees.findIndex(({ id }) => id === range.id);
-        this.fees[updatedRangeIndex] = fee;
-        this.render();
-
-        new Biblys.Notification(`L'option <strong>${fee.mode}</strong> a bien été mise à jour.`, {
-          type: 'success'
-        });
-      });
+    const form = await this.renderForm(range, onSubmitEvent => {
+      onSubmitEvent.preventDefault();
+      this.updateRange(range, form, rangeEditRow);
     });
     rangeEditRow.appendChild(rangeEditCell);
     rangeEditCell.appendChild(form);
     tr.after(rangeEditRow);
+  }
+
+  updateRange(range, form, rangeEditRow) {
+    const loader = new Biblys.Notification(
+      `Mise à jour de <strong>${range.mode}</strong> en cours…`,
+      {
+        loader: true,
+        sticky: true
+      }
+    );
+    this.send(form).then(fee => {
+      loader.remove();
+      rangeEditRow.remove();
+
+      // Update fee in table
+      const updatedRangeIndex = this.fees.findIndex(({ id }) => id === range.id);
+      this.fees[updatedRangeIndex] = fee;
+      this.render();
+
+      new Biblys.Notification(`L'option <strong>${fee.mode}</strong> a bien été mise à jour.`, {
+        type: 'success'
+      });
+    });
   }
 }
