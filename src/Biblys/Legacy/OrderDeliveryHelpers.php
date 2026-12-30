@@ -214,7 +214,7 @@ class OrderDeliveryHelpers
             $shm = new ShippingManager();
             /** @var Shipping $shipping */
             $shipping = $shm->getById($shippingIdFromRequest);
-            if (!$shipping) {
+            if (!$shipping || $shipping->get("shipping_archived_at")) {
                 throw new BadRequestHttpException("Frais de port incorrect.");
             }
 

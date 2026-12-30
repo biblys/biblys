@@ -1339,4 +1339,28 @@ class OrderDeliveryHelpersTest extends TestCase
         $this->assertInstanceOf(BadRequestHttpException::class, $error);
         $this->assertEquals("The country_id parameter must match an existing country.", $error->getMessage());
     }
+
+    /** calculateShippingFees */
+
+    /**
+     * @throws PropelException
+     * @throws Exception
+     */
+    public function testCalculateShippingFeesRefusesArchivedOption(): void
+    {
+        // given
+        $cart = ModelFactory::createCart();
+        $article = ModelFactory::createArticle();
+        ModelFactory::createStockItem(article: $article, cart: $cart);
+        $shippingOption = ModelFactory::createShippingOption(isArchived: true);
+
+        // when
+        $error = Helpers::runAndCatchException(fn() =>
+            OrderDeliveryHelpers::calculateShippingFees($cart, $shippingOption->getId())
+        );
+
+        // then
+        $this->assertInstanceOf(BadRequestHttpException::class, $error);
+        $this->assertEquals("Frais de port incorrect.", $error->getMessage());
+    }
 }
