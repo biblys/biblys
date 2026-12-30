@@ -241,7 +241,7 @@ abstract class ImageQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\Image', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\Image', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -1268,7 +1268,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery A secondary query class using the current class as primary query
      */
-    public function useSiteQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useSiteQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinSite($relationAlias, $joinType)
@@ -1288,7 +1288,7 @@ abstract class ImageQuery extends ModelCriteria
      */
     public function withSiteQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useSiteQuery(
@@ -1312,7 +1312,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the EXISTS statement
      */
-    public function useSiteExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useSiteExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, $typeOfExists);
@@ -1329,7 +1329,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT EXISTS statement
      */
-    public function useSiteNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useSiteNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1347,7 +1347,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the IN statement
      */
-    public function useInSiteQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInSiteQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, $typeOfIn);
@@ -1364,7 +1364,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT IN statement
      */
-    public function useNotInSiteQuery($modelAlias = null, $queryClass = null)
+    public function useNotInSiteQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, 'NOT IN');
@@ -1443,7 +1443,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery A secondary query class using the current class as primary query
      */
-    public function useArticleQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useArticleQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinArticle($relationAlias, $joinType)
@@ -1463,7 +1463,7 @@ abstract class ImageQuery extends ModelCriteria
      */
     public function withArticleQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useArticleQuery(
@@ -1487,7 +1487,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the EXISTS statement
      */
-    public function useArticleExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useArticleExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useExistsQuery('Article', $modelAlias, $queryClass, $typeOfExists);
@@ -1504,7 +1504,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the NOT EXISTS statement
      */
-    public function useArticleNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useArticleNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useExistsQuery('Article', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1522,7 +1522,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the IN statement
      */
-    public function useInArticleQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInArticleQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useInQuery('Article', $modelAlias, $queryClass, $typeOfIn);
@@ -1539,7 +1539,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the NOT IN statement
      */
-    public function useNotInArticleQuery($modelAlias = null, $queryClass = null)
+    public function useNotInArticleQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useInQuery('Article', $modelAlias, $queryClass, 'NOT IN');
@@ -1618,7 +1618,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\StockQuery A secondary query class using the current class as primary query
      */
-    public function useStockItemQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useStockItemQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinStockItem($relationAlias, $joinType)
@@ -1638,7 +1638,7 @@ abstract class ImageQuery extends ModelCriteria
      */
     public function withStockItemQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useStockItemQuery(
@@ -1662,7 +1662,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\StockQuery The inner query object of the EXISTS statement
      */
-    public function useStockItemExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useStockItemExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\StockQuery */
         $q = $this->useExistsQuery('StockItem', $modelAlias, $queryClass, $typeOfExists);
@@ -1679,7 +1679,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\StockQuery The inner query object of the NOT EXISTS statement
      */
-    public function useStockItemNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useStockItemNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\StockQuery */
         $q = $this->useExistsQuery('StockItem', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1697,7 +1697,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\StockQuery The inner query object of the IN statement
      */
-    public function useInStockItemQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInStockItemQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\StockQuery */
         $q = $this->useInQuery('StockItem', $modelAlias, $queryClass, $typeOfIn);
@@ -1714,7 +1714,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\StockQuery The inner query object of the NOT IN statement
      */
-    public function useNotInStockItemQuery($modelAlias = null, $queryClass = null)
+    public function useNotInStockItemQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\StockQuery */
         $q = $this->useInQuery('StockItem', $modelAlias, $queryClass, 'NOT IN');
@@ -1793,7 +1793,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PeopleQuery A secondary query class using the current class as primary query
      */
-    public function useContributorQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useContributorQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinContributor($relationAlias, $joinType)
@@ -1813,7 +1813,7 @@ abstract class ImageQuery extends ModelCriteria
      */
     public function withContributorQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useContributorQuery(
@@ -1837,7 +1837,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PeopleQuery The inner query object of the EXISTS statement
      */
-    public function useContributorExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useContributorExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\PeopleQuery */
         $q = $this->useExistsQuery('Contributor', $modelAlias, $queryClass, $typeOfExists);
@@ -1854,7 +1854,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PeopleQuery The inner query object of the NOT EXISTS statement
      */
-    public function useContributorNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useContributorNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PeopleQuery */
         $q = $this->useExistsQuery('Contributor', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1872,7 +1872,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PeopleQuery The inner query object of the IN statement
      */
-    public function useInContributorQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInContributorQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\PeopleQuery */
         $q = $this->useInQuery('Contributor', $modelAlias, $queryClass, $typeOfIn);
@@ -1889,7 +1889,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PeopleQuery The inner query object of the NOT IN statement
      */
-    public function useNotInContributorQuery($modelAlias = null, $queryClass = null)
+    public function useNotInContributorQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PeopleQuery */
         $q = $this->useInQuery('Contributor', $modelAlias, $queryClass, 'NOT IN');
@@ -1968,7 +1968,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PostQuery A secondary query class using the current class as primary query
      */
-    public function usePostQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function usePostQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinPost($relationAlias, $joinType)
@@ -1988,7 +1988,7 @@ abstract class ImageQuery extends ModelCriteria
      */
     public function withPostQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->usePostQuery(
@@ -2012,7 +2012,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PostQuery The inner query object of the EXISTS statement
      */
-    public function usePostExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function usePostExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\PostQuery */
         $q = $this->useExistsQuery('Post', $modelAlias, $queryClass, $typeOfExists);
@@ -2029,7 +2029,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PostQuery The inner query object of the NOT EXISTS statement
      */
-    public function usePostNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function usePostNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PostQuery */
         $q = $this->useExistsQuery('Post', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -2047,7 +2047,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PostQuery The inner query object of the IN statement
      */
-    public function useInPostQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInPostQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\PostQuery */
         $q = $this->useInQuery('Post', $modelAlias, $queryClass, $typeOfIn);
@@ -2064,7 +2064,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PostQuery The inner query object of the NOT IN statement
      */
-    public function useNotInPostQuery($modelAlias = null, $queryClass = null)
+    public function useNotInPostQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PostQuery */
         $q = $this->useInQuery('Post', $modelAlias, $queryClass, 'NOT IN');
@@ -2143,7 +2143,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\EventQuery A secondary query class using the current class as primary query
      */
-    public function useEventQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useEventQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinEvent($relationAlias, $joinType)
@@ -2163,7 +2163,7 @@ abstract class ImageQuery extends ModelCriteria
      */
     public function withEventQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useEventQuery(
@@ -2187,7 +2187,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\EventQuery The inner query object of the EXISTS statement
      */
-    public function useEventExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useEventExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\EventQuery */
         $q = $this->useExistsQuery('Event', $modelAlias, $queryClass, $typeOfExists);
@@ -2204,7 +2204,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\EventQuery The inner query object of the NOT EXISTS statement
      */
-    public function useEventNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useEventNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\EventQuery */
         $q = $this->useExistsQuery('Event', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -2222,7 +2222,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\EventQuery The inner query object of the IN statement
      */
-    public function useInEventQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInEventQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\EventQuery */
         $q = $this->useInQuery('Event', $modelAlias, $queryClass, $typeOfIn);
@@ -2239,7 +2239,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\EventQuery The inner query object of the NOT IN statement
      */
-    public function useNotInEventQuery($modelAlias = null, $queryClass = null)
+    public function useNotInEventQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\EventQuery */
         $q = $this->useInQuery('Event', $modelAlias, $queryClass, 'NOT IN');
@@ -2318,7 +2318,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery A secondary query class using the current class as primary query
      */
-    public function usePublisherQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function usePublisherQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinPublisher($relationAlias, $joinType)
@@ -2338,7 +2338,7 @@ abstract class ImageQuery extends ModelCriteria
      */
     public function withPublisherQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->usePublisherQuery(
@@ -2362,7 +2362,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery The inner query object of the EXISTS statement
      */
-    public function usePublisherExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function usePublisherExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\PublisherQuery */
         $q = $this->useExistsQuery('Publisher', $modelAlias, $queryClass, $typeOfExists);
@@ -2379,7 +2379,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery The inner query object of the NOT EXISTS statement
      */
-    public function usePublisherNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function usePublisherNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PublisherQuery */
         $q = $this->useExistsQuery('Publisher', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -2397,7 +2397,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery The inner query object of the IN statement
      */
-    public function useInPublisherQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInPublisherQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\PublisherQuery */
         $q = $this->useInQuery('Publisher', $modelAlias, $queryClass, $typeOfIn);
@@ -2414,7 +2414,7 @@ abstract class ImageQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery The inner query object of the NOT IN statement
      */
-    public function useNotInPublisherQuery($modelAlias = null, $queryClass = null)
+    public function useNotInPublisherQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PublisherQuery */
         $q = $this->useInQuery('Publisher', $modelAlias, $queryClass, 'NOT IN');

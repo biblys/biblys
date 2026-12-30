@@ -475,7 +475,7 @@ abstract class Job implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime : string)
      */
-    public function getDate($format = null)
+    public function getDate(?string $format = null)
     {
         if ($format === null) {
             return $this->job_date;
@@ -497,7 +497,7 @@ abstract class Job implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->job_created;
@@ -519,7 +519,7 @@ abstract class Job implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->job_updated;
@@ -624,7 +624,7 @@ abstract class Job implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -789,7 +789,7 @@ abstract class Job implements ActiveRecordInterface
             $this->job_other_names = (null !== $col) ? (string) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 4 + $startcol : JobTableMap::translateFieldName('Event', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->job_event = (null !== $col) ? (boolean) $col : null;
+            $this->job_event = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 5 + $startcol : JobTableMap::translateFieldName('Order', TableMap::TYPE_PHPNAME, $indexType)];
             $this->job_order = (null !== $col) ? (int) $col : null;
@@ -951,19 +951,18 @@ abstract class Job implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(JobTableMap::COL_JOB_CREATED)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(JobTableMap::COL_JOB_UPDATED)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(JobTableMap::COL_JOB_UPDATED)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {

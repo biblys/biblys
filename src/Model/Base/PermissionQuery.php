@@ -109,7 +109,7 @@ abstract class PermissionQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\Permission', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\Permission', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -651,7 +651,7 @@ abstract class PermissionQuery extends ModelCriteria
      *
      * @return \Model\UserQuery A secondary query class using the current class as primary query
      */
-    public function useUserQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useUserQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinUser($relationAlias, $joinType)
@@ -671,7 +671,7 @@ abstract class PermissionQuery extends ModelCriteria
      */
     public function withUserQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useUserQuery(
@@ -695,7 +695,7 @@ abstract class PermissionQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the EXISTS statement
      */
-    public function useUserExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useUserExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useExistsQuery('User', $modelAlias, $queryClass, $typeOfExists);
@@ -712,7 +712,7 @@ abstract class PermissionQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the NOT EXISTS statement
      */
-    public function useUserNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useUserNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useExistsQuery('User', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -730,7 +730,7 @@ abstract class PermissionQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the IN statement
      */
-    public function useInUserQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInUserQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useInQuery('User', $modelAlias, $queryClass, $typeOfIn);
@@ -747,7 +747,7 @@ abstract class PermissionQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the NOT IN statement
      */
-    public function useNotInUserQuery($modelAlias = null, $queryClass = null)
+    public function useNotInUserQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useInQuery('User', $modelAlias, $queryClass, 'NOT IN');

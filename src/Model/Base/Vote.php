@@ -433,7 +433,7 @@ abstract class Vote implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getDate($format = null)
+    public function getDate(?string $format = null)
     {
         if ($format === null) {
             return $this->vote_date;
@@ -1402,7 +1402,7 @@ abstract class Vote implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setSite(ChildSite $v = null)
+    public function setSite(?ChildSite $v = null)
     {
         if ($v === null) {
             $this->setSiteId(NULL);
@@ -1453,7 +1453,7 @@ abstract class Vote implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setUser(ChildUser $v = null)
+    public function setUser(?ChildUser $v = null)
     {
         if ($v === null) {
             $this->setUserId(NULL);

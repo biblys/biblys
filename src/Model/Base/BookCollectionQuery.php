@@ -195,7 +195,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\BookCollection', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\BookCollection', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -1112,7 +1112,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery A secondary query class using the current class as primary query
      */
-    public function usePublisherQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function usePublisherQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinPublisher($relationAlias, $joinType)
@@ -1132,7 +1132,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      */
     public function withPublisherQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->usePublisherQuery(
@@ -1156,7 +1156,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery The inner query object of the EXISTS statement
      */
-    public function usePublisherExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function usePublisherExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\PublisherQuery */
         $q = $this->useExistsQuery('Publisher', $modelAlias, $queryClass, $typeOfExists);
@@ -1173,7 +1173,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery The inner query object of the NOT EXISTS statement
      */
-    public function usePublisherNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function usePublisherNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PublisherQuery */
         $q = $this->useExistsQuery('Publisher', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1191,7 +1191,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery The inner query object of the IN statement
      */
-    public function useInPublisherQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInPublisherQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\PublisherQuery */
         $q = $this->useInQuery('Publisher', $modelAlias, $queryClass, $typeOfIn);
@@ -1208,7 +1208,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\PublisherQuery The inner query object of the NOT IN statement
      */
-    public function useNotInPublisherQuery($modelAlias = null, $queryClass = null)
+    public function useNotInPublisherQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PublisherQuery */
         $q = $this->useInQuery('Publisher', $modelAlias, $queryClass, 'NOT IN');
@@ -1285,7 +1285,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery A secondary query class using the current class as primary query
      */
-    public function useArticleQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useArticleQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinArticle($relationAlias, $joinType)
@@ -1305,7 +1305,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      */
     public function withArticleQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useArticleQuery(
@@ -1329,7 +1329,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the EXISTS statement
      */
-    public function useArticleExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useArticleExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useExistsQuery('Article', $modelAlias, $queryClass, $typeOfExists);
@@ -1346,7 +1346,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the NOT EXISTS statement
      */
-    public function useArticleNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useArticleNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useExistsQuery('Article', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1364,7 +1364,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the IN statement
      */
-    public function useInArticleQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInArticleQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useInQuery('Article', $modelAlias, $queryClass, $typeOfIn);
@@ -1381,7 +1381,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the NOT IN statement
      */
-    public function useNotInArticleQuery($modelAlias = null, $queryClass = null)
+    public function useNotInArticleQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useInQuery('Article', $modelAlias, $queryClass, 'NOT IN');
@@ -1423,7 +1423,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return $this The current query, for fluid interface
      */
-    public function joinSpecialOffer(?string $relationAlias = null, ?string $joinType = Criteria::INNER_JOIN)
+    public function joinSpecialOffer(?string $relationAlias = null, ?string $joinType = Criteria::LEFT_JOIN)
     {
         $tableMap = $this->getTableMap();
         $relationMap = $tableMap->getRelation('SpecialOffer');
@@ -1458,7 +1458,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\SpecialOfferQuery A secondary query class using the current class as primary query
      */
-    public function useSpecialOfferQuery($relationAlias = null, $joinType = Criteria::INNER_JOIN)
+    public function useSpecialOfferQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinSpecialOffer($relationAlias, $joinType)
@@ -1478,8 +1478,8 @@ abstract class BookCollectionQuery extends ModelCriteria
      */
     public function withSpecialOfferQuery(
         callable $callable,
-        string $relationAlias = null,
-        ?string $joinType = Criteria::INNER_JOIN
+        ?string $relationAlias = null,
+        ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useSpecialOfferQuery(
             $relationAlias,
@@ -1502,7 +1502,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\SpecialOfferQuery The inner query object of the EXISTS statement
      */
-    public function useSpecialOfferExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useSpecialOfferExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\SpecialOfferQuery */
         $q = $this->useExistsQuery('SpecialOffer', $modelAlias, $queryClass, $typeOfExists);
@@ -1519,7 +1519,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\SpecialOfferQuery The inner query object of the NOT EXISTS statement
      */
-    public function useSpecialOfferNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useSpecialOfferNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SpecialOfferQuery */
         $q = $this->useExistsQuery('SpecialOffer', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1537,7 +1537,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\SpecialOfferQuery The inner query object of the IN statement
      */
-    public function useInSpecialOfferQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInSpecialOfferQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\SpecialOfferQuery */
         $q = $this->useInQuery('SpecialOffer', $modelAlias, $queryClass, $typeOfIn);
@@ -1554,7 +1554,7 @@ abstract class BookCollectionQuery extends ModelCriteria
      *
      * @return \Model\SpecialOfferQuery The inner query object of the NOT IN statement
      */
-    public function useNotInSpecialOfferQuery($modelAlias = null, $queryClass = null)
+    public function useNotInSpecialOfferQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SpecialOfferQuery */
         $q = $this->useInQuery('SpecialOffer', $modelAlias, $queryClass, 'NOT IN');

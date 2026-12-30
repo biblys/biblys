@@ -495,7 +495,7 @@ abstract class SpecialOffer implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime : string)
      */
-    public function getStartDate($format = null)
+    public function getStartDate(?string $format = null)
     {
         if ($format === null) {
             return $this->start_date;
@@ -517,7 +517,7 @@ abstract class SpecialOffer implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime : string)
      */
-    public function getEndDate($format = null)
+    public function getEndDate(?string $format = null)
     {
         if ($format === null) {
             return $this->end_date;
@@ -539,7 +539,7 @@ abstract class SpecialOffer implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime : string)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->created_at;
@@ -561,7 +561,7 @@ abstract class SpecialOffer implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime : string)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->updated_at;
@@ -1054,19 +1054,18 @@ abstract class SpecialOffer implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(SpecialOfferTableMap::COL_CREATED_AT)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(SpecialOfferTableMap::COL_UPDATED_AT)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(SpecialOfferTableMap::COL_UPDATED_AT)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {
@@ -1814,7 +1813,7 @@ abstract class SpecialOffer implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setSite(ChildSite $v = null)
+    public function setSite(?ChildSite $v = null)
     {
         if ($v === null) {
             $this->setSiteId(NULL);
@@ -1861,11 +1860,11 @@ abstract class SpecialOffer implements ActiveRecordInterface
     /**
      * Declares an association between this object and a ChildBookCollection object.
      *
-     * @param ChildBookCollection $v
+     * @param ChildBookCollection|null $v
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setTargetCollection(ChildBookCollection $v = null)
+    public function setTargetCollection(?ChildBookCollection $v = null)
     {
         if ($v === null) {
             $this->setTargetCollectionId(NULL);
@@ -1890,7 +1889,7 @@ abstract class SpecialOffer implements ActiveRecordInterface
      * Get the associated ChildBookCollection object
      *
      * @param ConnectionInterface $con Optional Connection object.
-     * @return ChildBookCollection The associated ChildBookCollection object.
+     * @return ChildBookCollection|null The associated ChildBookCollection object.
      * @throws \Propel\Runtime\Exception\PropelException
      */
     public function getTargetCollection(?ConnectionInterface $con = null)
@@ -1916,7 +1915,7 @@ abstract class SpecialOffer implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setFreeArticle(ChildArticle $v = null)
+    public function setFreeArticle(?ChildArticle $v = null)
     {
         if ($v === null) {
             $this->setFreeArticleId(NULL);

@@ -652,7 +652,7 @@ abstract class Image implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getuploaded_at($format = null)
+    public function getuploaded_at(?string $format = null)
     {
         if ($format === null) {
             return $this->uploaded_at;
@@ -674,7 +674,7 @@ abstract class Image implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->created_at;
@@ -696,7 +696,7 @@ abstract class Image implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->updated_at;
@@ -1379,19 +1379,18 @@ abstract class Image implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(ImageTableMap::COL_CREATED_AT)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(ImageTableMap::COL_UPDATED_AT)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(ImageTableMap::COL_UPDATED_AT)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {
@@ -2370,7 +2369,7 @@ abstract class Image implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setSite(ChildSite $v = null)
+    public function setSite(?ChildSite $v = null)
     {
         if ($v === null) {
             $this->setSiteId(NULL);
@@ -2421,7 +2420,7 @@ abstract class Image implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setArticle(ChildArticle $v = null)
+    public function setArticle(?ChildArticle $v = null)
     {
         if ($v === null) {
             $this->setArticleId(NULL);
@@ -2472,7 +2471,7 @@ abstract class Image implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setStockItem(ChildStock $v = null)
+    public function setStockItem(?ChildStock $v = null)
     {
         if ($v === null) {
             $this->setStockItemId(NULL);
@@ -2523,7 +2522,7 @@ abstract class Image implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setContributor(ChildPeople $v = null)
+    public function setContributor(?ChildPeople $v = null)
     {
         if ($v === null) {
             $this->setContributorId(NULL);
@@ -2574,7 +2573,7 @@ abstract class Image implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setPost(ChildPost $v = null)
+    public function setPost(?ChildPost $v = null)
     {
         if ($v === null) {
             $this->setPostId(NULL);
@@ -2625,7 +2624,7 @@ abstract class Image implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setEvent(ChildEvent $v = null)
+    public function setEvent(?ChildEvent $v = null)
     {
         if ($v === null) {
             $this->setEventId(NULL);
@@ -2676,7 +2675,7 @@ abstract class Image implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setPublisher(ChildPublisher $v = null)
+    public function setPublisher(?ChildPublisher $v = null)
     {
         if ($v === null) {
             $this->setPublisherId(NULL);

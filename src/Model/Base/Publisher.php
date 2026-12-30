@@ -1015,7 +1015,7 @@ abstract class Publisher implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getInsert($format = null)
+    public function getInsert(?string $format = null)
     {
         if ($format === null) {
             return $this->publisher_insert;
@@ -1037,7 +1037,7 @@ abstract class Publisher implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdate($format = null)
+    public function getUpdate(?string $format = null)
     {
         if ($format === null) {
             return $this->publisher_update;
@@ -1059,7 +1059,7 @@ abstract class Publisher implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->publisher_created;
@@ -1081,7 +1081,7 @@ abstract class Publisher implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->publisher_updated;
@@ -1626,7 +1626,7 @@ abstract class Publisher implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -1985,7 +1985,7 @@ abstract class Publisher implements ActiveRecordInterface
             $this->publisher_distributeur = (null !== $col) ? (string) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 26 + $startcol : PublisherTableMap::translateFieldName('Vpc', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->publisher_vpc = (null !== $col) ? (boolean) $col : null;
+            $this->publisher_vpc = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 27 + $startcol : PublisherTableMap::translateFieldName('Paypal', TableMap::TYPE_PHPNAME, $indexType)];
             $this->publisher_paypal = (null !== $col) ? (string) $col : null;
@@ -2176,19 +2176,18 @@ abstract class Publisher implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(PublisherTableMap::COL_PUBLISHER_CREATED)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(PublisherTableMap::COL_PUBLISHER_UPDATED)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(PublisherTableMap::COL_PUBLISHER_UPDATED)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {

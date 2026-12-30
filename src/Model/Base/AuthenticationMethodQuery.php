@@ -131,7 +131,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\AuthenticationMethod', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\AuthenticationMethod', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -716,7 +716,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery A secondary query class using the current class as primary query
      */
-    public function useSiteQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useSiteQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinSite($relationAlias, $joinType)
@@ -736,7 +736,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      */
     public function withSiteQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useSiteQuery(
@@ -760,7 +760,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the EXISTS statement
      */
-    public function useSiteExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useSiteExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, $typeOfExists);
@@ -777,7 +777,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT EXISTS statement
      */
-    public function useSiteNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useSiteNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -795,7 +795,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the IN statement
      */
-    public function useInSiteQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInSiteQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, $typeOfIn);
@@ -812,7 +812,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT IN statement
      */
-    public function useNotInSiteQuery($modelAlias = null, $queryClass = null)
+    public function useNotInSiteQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, 'NOT IN');
@@ -891,7 +891,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\UserQuery A secondary query class using the current class as primary query
      */
-    public function useUserQuery($relationAlias = null, $joinType = Criteria::INNER_JOIN)
+    public function useUserQuery(?string $relationAlias = null, string $joinType = Criteria::INNER_JOIN)
     {
         return $this
             ->joinUser($relationAlias, $joinType)
@@ -911,7 +911,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      */
     public function withUserQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::INNER_JOIN
     ) {
         $relatedQuery = $this->useUserQuery(
@@ -935,7 +935,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the EXISTS statement
      */
-    public function useUserExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useUserExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useExistsQuery('User', $modelAlias, $queryClass, $typeOfExists);
@@ -952,7 +952,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the NOT EXISTS statement
      */
-    public function useUserNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useUserNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useExistsQuery('User', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -970,7 +970,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the IN statement
      */
-    public function useInUserQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInUserQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useInQuery('User', $modelAlias, $queryClass, $typeOfIn);
@@ -987,7 +987,7 @@ abstract class AuthenticationMethodQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the NOT IN statement
      */
-    public function useNotInUserQuery($modelAlias = null, $queryClass = null)
+    public function useNotInUserQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useInQuery('User', $modelAlias, $queryClass, 'NOT IN');

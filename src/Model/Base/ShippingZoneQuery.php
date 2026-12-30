@@ -107,7 +107,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\ShippingZone', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\ShippingZone', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -544,7 +544,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingOptionQuery A secondary query class using the current class as primary query
      */
-    public function useShippingOptionQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useShippingOptionQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinShippingOption($relationAlias, $joinType)
@@ -564,7 +564,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      */
     public function withShippingOptionQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useShippingOptionQuery(
@@ -588,7 +588,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingOptionQuery The inner query object of the EXISTS statement
      */
-    public function useShippingOptionExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useShippingOptionExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\ShippingOptionQuery */
         $q = $this->useExistsQuery('ShippingOption', $modelAlias, $queryClass, $typeOfExists);
@@ -605,7 +605,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingOptionQuery The inner query object of the NOT EXISTS statement
      */
-    public function useShippingOptionNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useShippingOptionNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ShippingOptionQuery */
         $q = $this->useExistsQuery('ShippingOption', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -623,7 +623,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingOptionQuery The inner query object of the IN statement
      */
-    public function useInShippingOptionQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInShippingOptionQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\ShippingOptionQuery */
         $q = $this->useInQuery('ShippingOption', $modelAlias, $queryClass, $typeOfIn);
@@ -640,7 +640,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingOptionQuery The inner query object of the NOT IN statement
      */
-    public function useNotInShippingOptionQuery($modelAlias = null, $queryClass = null)
+    public function useNotInShippingOptionQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ShippingOptionQuery */
         $q = $this->useInQuery('ShippingOption', $modelAlias, $queryClass, 'NOT IN');
@@ -717,7 +717,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingZonesCountriesQuery A secondary query class using the current class as primary query
      */
-    public function useShippingZonesCountriesQuery($relationAlias = null, $joinType = Criteria::INNER_JOIN)
+    public function useShippingZonesCountriesQuery(?string $relationAlias = null, string $joinType = Criteria::INNER_JOIN)
     {
         return $this
             ->joinShippingZonesCountries($relationAlias, $joinType)
@@ -737,7 +737,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      */
     public function withShippingZonesCountriesQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::INNER_JOIN
     ) {
         $relatedQuery = $this->useShippingZonesCountriesQuery(
@@ -761,7 +761,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingZonesCountriesQuery The inner query object of the EXISTS statement
      */
-    public function useShippingZonesCountriesExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useShippingZonesCountriesExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\ShippingZonesCountriesQuery */
         $q = $this->useExistsQuery('ShippingZonesCountries', $modelAlias, $queryClass, $typeOfExists);
@@ -778,7 +778,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingZonesCountriesQuery The inner query object of the NOT EXISTS statement
      */
-    public function useShippingZonesCountriesNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useShippingZonesCountriesNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ShippingZonesCountriesQuery */
         $q = $this->useExistsQuery('ShippingZonesCountries', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -796,7 +796,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingZonesCountriesQuery The inner query object of the IN statement
      */
-    public function useInShippingZonesCountriesQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInShippingZonesCountriesQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\ShippingZonesCountriesQuery */
         $q = $this->useInQuery('ShippingZonesCountries', $modelAlias, $queryClass, $typeOfIn);
@@ -813,7 +813,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return \Model\ShippingZonesCountriesQuery The inner query object of the NOT IN statement
      */
-    public function useNotInShippingZonesCountriesQuery($modelAlias = null, $queryClass = null)
+    public function useNotInShippingZonesCountriesQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ShippingZonesCountriesQuery */
         $q = $this->useInQuery('ShippingZonesCountries', $modelAlias, $queryClass, 'NOT IN');
@@ -829,7 +829,7 @@ abstract class ShippingZoneQuery extends ModelCriteria
      *
      * @return $this The current query, for fluid interface
      */
-    public function filterByCountry($country, string $comparison = null)
+    public function filterByCountry($country, ?string $comparison = null)
     {
         $this
             ->useShippingZonesCountriesQuery()

@@ -406,7 +406,7 @@ abstract class Gallery implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getInsert($format = null)
+    public function getInsert(?string $format = null)
     {
         if ($format === null) {
             return $this->gallery_insert;
@@ -428,7 +428,7 @@ abstract class Gallery implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdate($format = null)
+    public function getUpdate(?string $format = null)
     {
         if ($format === null) {
             return $this->gallery_update;
@@ -450,7 +450,7 @@ abstract class Gallery implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreated($format = null)
+    public function getCreated(?string $format = null)
     {
         if ($format === null) {
             return $this->gallery_created;
@@ -472,7 +472,7 @@ abstract class Gallery implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdated($format = null)
+    public function getUpdated(?string $format = null)
     {
         if ($format === null) {
             return $this->gallery_updated;
@@ -849,19 +849,18 @@ abstract class Gallery implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(GalleryTableMap::COL_GALLERY_CREATED)) {
-                    $this->setCreated($highPrecision);
+                    $this->setCreated(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(GalleryTableMap::COL_GALLERY_UPDATED)) {
-                    $this->setUpdated($highPrecision);
+                    $this->setUpdated(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(GalleryTableMap::COL_GALLERY_UPDATED)) {
-                    $this->setUpdated(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdated(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {

@@ -127,7 +127,7 @@ abstract class TagQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\Tag', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\Tag', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -770,7 +770,7 @@ abstract class TagQuery extends ModelCriteria
      *
      * @return \Model\ArticleTagQuery A secondary query class using the current class as primary query
      */
-    public function useArticleTagQuery($relationAlias = null, $joinType = Criteria::INNER_JOIN)
+    public function useArticleTagQuery(?string $relationAlias = null, string $joinType = Criteria::INNER_JOIN)
     {
         return $this
             ->joinArticleTag($relationAlias, $joinType)
@@ -790,7 +790,7 @@ abstract class TagQuery extends ModelCriteria
      */
     public function withArticleTagQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::INNER_JOIN
     ) {
         $relatedQuery = $this->useArticleTagQuery(
@@ -814,7 +814,7 @@ abstract class TagQuery extends ModelCriteria
      *
      * @return \Model\ArticleTagQuery The inner query object of the EXISTS statement
      */
-    public function useArticleTagExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useArticleTagExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\ArticleTagQuery */
         $q = $this->useExistsQuery('ArticleTag', $modelAlias, $queryClass, $typeOfExists);
@@ -831,7 +831,7 @@ abstract class TagQuery extends ModelCriteria
      *
      * @return \Model\ArticleTagQuery The inner query object of the NOT EXISTS statement
      */
-    public function useArticleTagNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useArticleTagNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleTagQuery */
         $q = $this->useExistsQuery('ArticleTag', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -849,7 +849,7 @@ abstract class TagQuery extends ModelCriteria
      *
      * @return \Model\ArticleTagQuery The inner query object of the IN statement
      */
-    public function useInArticleTagQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInArticleTagQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\ArticleTagQuery */
         $q = $this->useInQuery('ArticleTag', $modelAlias, $queryClass, $typeOfIn);
@@ -866,7 +866,7 @@ abstract class TagQuery extends ModelCriteria
      *
      * @return \Model\ArticleTagQuery The inner query object of the NOT IN statement
      */
-    public function useNotInArticleTagQuery($modelAlias = null, $queryClass = null)
+    public function useNotInArticleTagQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleTagQuery */
         $q = $this->useInQuery('ArticleTag', $modelAlias, $queryClass, 'NOT IN');
@@ -882,7 +882,7 @@ abstract class TagQuery extends ModelCriteria
      *
      * @return $this The current query, for fluid interface
      */
-    public function filterByArticle($article, string $comparison = null)
+    public function filterByArticle($article, ?string $comparison = null)
     {
         $this
             ->useArticleTagQuery()

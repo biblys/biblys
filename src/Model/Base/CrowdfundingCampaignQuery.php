@@ -155,7 +155,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\CrowdfundingCampaign', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\CrowdfundingCampaign', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -914,7 +914,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery A secondary query class using the current class as primary query
      */
-    public function useSiteQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useSiteQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinSite($relationAlias, $joinType)
@@ -934,7 +934,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      */
     public function withSiteQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useSiteQuery(
@@ -958,7 +958,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the EXISTS statement
      */
-    public function useSiteExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useSiteExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, $typeOfExists);
@@ -975,7 +975,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT EXISTS statement
      */
-    public function useSiteNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useSiteNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -993,7 +993,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the IN statement
      */
-    public function useInSiteQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInSiteQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, $typeOfIn);
@@ -1010,7 +1010,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT IN statement
      */
-    public function useNotInSiteQuery($modelAlias = null, $queryClass = null)
+    public function useNotInSiteQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, 'NOT IN');
@@ -1087,7 +1087,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\CrowfundingRewardQuery A secondary query class using the current class as primary query
      */
-    public function useCrowfundingRewardQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useCrowfundingRewardQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinCrowfundingReward($relationAlias, $joinType)
@@ -1107,7 +1107,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      */
     public function withCrowfundingRewardQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useCrowfundingRewardQuery(
@@ -1131,7 +1131,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\CrowfundingRewardQuery The inner query object of the EXISTS statement
      */
-    public function useCrowfundingRewardExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useCrowfundingRewardExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\CrowfundingRewardQuery */
         $q = $this->useExistsQuery('CrowfundingReward', $modelAlias, $queryClass, $typeOfExists);
@@ -1148,7 +1148,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\CrowfundingRewardQuery The inner query object of the NOT EXISTS statement
      */
-    public function useCrowfundingRewardNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useCrowfundingRewardNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\CrowfundingRewardQuery */
         $q = $this->useExistsQuery('CrowfundingReward', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1166,7 +1166,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\CrowfundingRewardQuery The inner query object of the IN statement
      */
-    public function useInCrowfundingRewardQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInCrowfundingRewardQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\CrowfundingRewardQuery */
         $q = $this->useInQuery('CrowfundingReward', $modelAlias, $queryClass, $typeOfIn);
@@ -1183,7 +1183,7 @@ abstract class CrowdfundingCampaignQuery extends ModelCriteria
      *
      * @return \Model\CrowfundingRewardQuery The inner query object of the NOT IN statement
      */
-    public function useNotInCrowfundingRewardQuery($modelAlias = null, $queryClass = null)
+    public function useNotInCrowfundingRewardQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\CrowfundingRewardQuery */
         $q = $this->useInQuery('CrowfundingReward', $modelAlias, $queryClass, 'NOT IN');

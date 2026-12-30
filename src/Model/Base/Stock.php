@@ -1006,7 +1006,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getPurchaseDate($format = null)
+    public function getPurchaseDate(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_purchase_date;
@@ -1028,7 +1028,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getOnsaleDate($format = null)
+    public function getOnsaleDate(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_onsale_date;
@@ -1050,7 +1050,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCartDate($format = null)
+    public function getCartDate(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_cart_date;
@@ -1072,7 +1072,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getSellingDate($format = null)
+    public function getSellingDate(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_selling_date;
@@ -1094,7 +1094,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getReturnDate($format = null)
+    public function getReturnDate(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_return_date;
@@ -1116,7 +1116,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getLostDate($format = null)
+    public function getLostDate(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_lost_date;
@@ -1178,7 +1178,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getInsert($format = null)
+    public function getInsert(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_insert;
@@ -1200,7 +1200,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdate($format = null)
+    public function getUpdate(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_update;
@@ -1262,7 +1262,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_created;
@@ -1284,7 +1284,7 @@ abstract class Stock implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->stock_updated;
@@ -1609,7 +1609,7 @@ abstract class Stock implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -1810,7 +1810,7 @@ abstract class Stock implements ActiveRecordInterface
     public function setTvaRate($v)
     {
         if ($v !== null) {
-            $v = (double) $v;
+            $v = (float) $v;
         }
 
         if ($this->stock_tva_rate !== $v) {
@@ -1877,7 +1877,7 @@ abstract class Stock implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -2045,7 +2045,7 @@ abstract class Stock implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -2073,7 +2073,7 @@ abstract class Stock implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -2141,7 +2141,7 @@ abstract class Stock implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -2336,7 +2336,7 @@ abstract class Stock implements ActiveRecordInterface
             $this->stock_invoice = (null !== $col) ? (string) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 14 + $startcol : StockTableMap::translateFieldName('Depot', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->stock_depot = (null !== $col) ? (boolean) $col : null;
+            $this->stock_depot = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 15 + $startcol : StockTableMap::translateFieldName('Stockage', TableMap::TYPE_PHPNAME, $indexType)];
             $this->stock_stockage = (null !== $col) ? (string) $col : null;
@@ -2366,7 +2366,7 @@ abstract class Stock implements ActiveRecordInterface
             $this->stock_selling_price_tva = (null !== $col) ? (int) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 24 + $startcol : StockTableMap::translateFieldName('TvaRate', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->stock_tva_rate = (null !== $col) ? (double) $col : null;
+            $this->stock_tva_rate = (null !== $col) ? (float) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 25 + $startcol : StockTableMap::translateFieldName('Weight', TableMap::TYPE_PHPNAME, $indexType)];
             $this->stock_weight = (null !== $col) ? (int) $col : null;
@@ -2375,7 +2375,7 @@ abstract class Stock implements ActiveRecordInterface
             $this->stock_pub_year = (null !== $col) ? (int) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 27 + $startcol : StockTableMap::translateFieldName('AllowPredownload', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->stock_allow_predownload = (null !== $col) ? (boolean) $col : null;
+            $this->stock_allow_predownload = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 28 + $startcol : StockTableMap::translateFieldName('PhotoVersion', TableMap::TYPE_PHPNAME, $indexType)];
             $this->stock_photo_version = (null !== $col) ? (int) $col : null;
@@ -2417,10 +2417,10 @@ abstract class Stock implements ActiveRecordInterface
             $this->stock_lost_date = (null !== $col) ? PropelDateTime::newInstance($col, null, 'DateTime') : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 35 + $startcol : StockTableMap::translateFieldName('MediaOk', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->stock_media_ok = (null !== $col) ? (boolean) $col : null;
+            $this->stock_media_ok = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 36 + $startcol : StockTableMap::translateFieldName('FileUpdated', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->stock_file_updated = (null !== $col) ? (boolean) $col : null;
+            $this->stock_file_updated = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 37 + $startcol : StockTableMap::translateFieldName('Insert', TableMap::TYPE_PHPNAME, $indexType)];
             if ($col === '0000-00-00 00:00:00') {
@@ -2435,7 +2435,7 @@ abstract class Stock implements ActiveRecordInterface
             $this->stock_update = (null !== $col) ? PropelDateTime::newInstance($col, null, 'DateTime') : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 39 + $startcol : StockTableMap::translateFieldName('Dl', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->stock_dl = (null !== $col) ? (boolean) $col : null;
+            $this->stock_dl = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 40 + $startcol : StockTableMap::translateFieldName('LemoninkTransactionId', TableMap::TYPE_PHPNAME, $indexType)];
             $this->lemonink_transaction_id = (null !== $col) ? (string) $col : null;
@@ -2613,19 +2613,18 @@ abstract class Stock implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(StockTableMap::COL_STOCK_CREATED)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(StockTableMap::COL_STOCK_UPDATED)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(StockTableMap::COL_STOCK_UPDATED)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {
@@ -4160,7 +4159,7 @@ abstract class Stock implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setSite(ChildSite $v = null)
+    public function setSite(?ChildSite $v = null)
     {
         if ($v === null) {
             $this->setSiteId(NULL);
@@ -4211,7 +4210,7 @@ abstract class Stock implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setUser(ChildUser $v = null)
+    public function setUser(?ChildUser $v = null)
     {
         if ($v === null) {
             $this->setUserId(NULL);
@@ -4262,7 +4261,7 @@ abstract class Stock implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setCart(ChildCart $v = null)
+    public function setCart(?ChildCart $v = null)
     {
         if ($v === null) {
             $this->setCartId(NULL);
@@ -4313,7 +4312,7 @@ abstract class Stock implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setOrder(ChildOrder $v = null)
+    public function setOrder(?ChildOrder $v = null)
     {
         if ($v === null) {
             $this->setOrderId(NULL);
@@ -4364,7 +4363,7 @@ abstract class Stock implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setArticle(ChildArticle $v = null)
+    public function setArticle(?ChildArticle $v = null)
     {
         if ($v === null) {
             $this->setArticleId(NULL);

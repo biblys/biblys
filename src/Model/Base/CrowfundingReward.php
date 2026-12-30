@@ -561,7 +561,7 @@ abstract class CrowfundingReward implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->reward_created;
@@ -583,7 +583,7 @@ abstract class CrowfundingReward implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->reward_updated;
@@ -736,7 +736,7 @@ abstract class CrowfundingReward implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -764,7 +764,7 @@ abstract class CrowfundingReward implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -939,10 +939,10 @@ abstract class CrowfundingReward implements ActiveRecordInterface
             $this->reward_price = (null !== $col) ? (int) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 6 + $startcol : CrowfundingRewardTableMap::translateFieldName('Limited', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->reward_limited = (null !== $col) ? (boolean) $col : null;
+            $this->reward_limited = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 7 + $startcol : CrowfundingRewardTableMap::translateFieldName('Highlighted', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->reward_highlighted = (null !== $col) ? (boolean) $col : null;
+            $this->reward_highlighted = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 8 + $startcol : CrowfundingRewardTableMap::translateFieldName('Image', TableMap::TYPE_PHPNAME, $indexType)];
             $this->reward_image = (null !== $col) ? (string) $col : null;
@@ -1109,19 +1109,18 @@ abstract class CrowfundingReward implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(CrowfundingRewardTableMap::COL_REWARD_CREATED)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(CrowfundingRewardTableMap::COL_REWARD_UPDATED)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(CrowfundingRewardTableMap::COL_REWARD_UPDATED)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {
@@ -1860,7 +1859,7 @@ abstract class CrowfundingReward implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setSite(ChildSite $v = null)
+    public function setSite(?ChildSite $v = null)
     {
         if ($v === null) {
             $this->setSiteId(NULL);
@@ -1911,7 +1910,7 @@ abstract class CrowfundingReward implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setCrowdfundingCampaign(ChildCrowdfundingCampaign $v = null)
+    public function setCrowdfundingCampaign(?ChildCrowdfundingCampaign $v = null)
     {
         if ($v === null) {
             $this->setCampaignId(NULL);

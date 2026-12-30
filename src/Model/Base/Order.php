@@ -1158,7 +1158,7 @@ abstract class Order implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getInsert($format = null)
+    public function getInsert(?string $format = null)
     {
         if ($format === null) {
             return $this->order_insert;
@@ -1180,7 +1180,7 @@ abstract class Order implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getPaymentDate($format = null)
+    public function getPaymentDate(?string $format = null)
     {
         if ($format === null) {
             return $this->order_payment_date;
@@ -1202,7 +1202,7 @@ abstract class Order implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getShippingDate($format = null)
+    public function getShippingDate(?string $format = null)
     {
         if ($format === null) {
             return $this->order_shipping_date;
@@ -1224,7 +1224,7 @@ abstract class Order implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getFollowupDate($format = null)
+    public function getFollowupDate(?string $format = null)
     {
         if ($format === null) {
             return $this->order_followup_date;
@@ -1246,7 +1246,7 @@ abstract class Order implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getConfirmationDate($format = null)
+    public function getConfirmationDate(?string $format = null)
     {
         if ($format === null) {
             return $this->order_confirmation_date;
@@ -1268,7 +1268,7 @@ abstract class Order implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCancelDate($format = null)
+    public function getCancelDate(?string $format = null)
     {
         if ($format === null) {
             return $this->order_cancel_date;
@@ -1290,7 +1290,7 @@ abstract class Order implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdate($format = null)
+    public function getUpdate(?string $format = null)
     {
         if ($format === null) {
             return $this->order_update;
@@ -1312,7 +1312,7 @@ abstract class Order implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->order_created;
@@ -1334,7 +1334,7 @@ abstract class Order implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->order_updated;
@@ -2757,19 +2757,18 @@ abstract class Order implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(OrderTableMap::COL_ORDER_CREATED)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(OrderTableMap::COL_ORDER_UPDATED)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(OrderTableMap::COL_ORDER_UPDATED)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {
@@ -4444,7 +4443,7 @@ abstract class Order implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setUser(ChildUser $v = null)
+    public function setUser(?ChildUser $v = null)
     {
         if ($v === null) {
             $this->setUserId(NULL);
@@ -4495,7 +4494,7 @@ abstract class Order implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setCustomer(ChildCustomer $v = null)
+    public function setCustomer(?ChildCustomer $v = null)
     {
         if ($v === null) {
             $this->setCustomerId(NULL);
@@ -4546,7 +4545,7 @@ abstract class Order implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setShippingOption(ChildShippingOption $v = null)
+    public function setShippingOption(?ChildShippingOption $v = null)
     {
         if ($v === null) {
             $this->setShippingId(NULL);
@@ -4597,7 +4596,7 @@ abstract class Order implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setCountry(ChildCountry $v = null)
+    public function setCountry(?ChildCountry $v = null)
     {
         if ($v === null) {
             $this->setCountryId(NULL);
@@ -4648,7 +4647,7 @@ abstract class Order implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setSite(ChildSite $v = null)
+    public function setSite(?ChildSite $v = null)
     {
         if ($v === null) {
             $this->setSiteId(NULL);

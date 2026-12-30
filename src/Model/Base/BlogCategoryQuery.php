@@ -133,7 +133,7 @@ abstract class BlogCategoryQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\BlogCategory', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\BlogCategory', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -803,7 +803,7 @@ abstract class BlogCategoryQuery extends ModelCriteria
      *
      * @return \Model\PostQuery A secondary query class using the current class as primary query
      */
-    public function usePostQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function usePostQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinPost($relationAlias, $joinType)
@@ -823,7 +823,7 @@ abstract class BlogCategoryQuery extends ModelCriteria
      */
     public function withPostQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->usePostQuery(
@@ -847,7 +847,7 @@ abstract class BlogCategoryQuery extends ModelCriteria
      *
      * @return \Model\PostQuery The inner query object of the EXISTS statement
      */
-    public function usePostExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function usePostExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\PostQuery */
         $q = $this->useExistsQuery('Post', $modelAlias, $queryClass, $typeOfExists);
@@ -864,7 +864,7 @@ abstract class BlogCategoryQuery extends ModelCriteria
      *
      * @return \Model\PostQuery The inner query object of the NOT EXISTS statement
      */
-    public function usePostNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function usePostNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PostQuery */
         $q = $this->useExistsQuery('Post', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -882,7 +882,7 @@ abstract class BlogCategoryQuery extends ModelCriteria
      *
      * @return \Model\PostQuery The inner query object of the IN statement
      */
-    public function useInPostQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInPostQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\PostQuery */
         $q = $this->useInQuery('Post', $modelAlias, $queryClass, $typeOfIn);
@@ -899,7 +899,7 @@ abstract class BlogCategoryQuery extends ModelCriteria
      *
      * @return \Model\PostQuery The inner query object of the NOT IN statement
      */
-    public function useNotInPostQuery($modelAlias = null, $queryClass = null)
+    public function useNotInPostQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\PostQuery */
         $q = $this->useInQuery('Post', $modelAlias, $queryClass, 'NOT IN');

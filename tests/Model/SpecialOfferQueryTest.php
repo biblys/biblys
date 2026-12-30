@@ -20,6 +20,7 @@ namespace Model;
 
 use Biblys\Test\ModelFactory;
 use DateTime;
+use Model\Map\SpecialOfferTableMap;
 use PHPUnit\Framework\TestCase;
 use Propel\Runtime\Exception\PropelException;
 
@@ -67,6 +68,7 @@ class SpecialOfferQueryTest extends TestCase
         );
 
         // when
+        SpecialOfferTableMap::clearInstancePool();
         $reloadedOffer = SpecialOfferQuery::create()->findPk($offer->getId());
 
         // then

@@ -143,7 +143,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\ArticleCategory', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\ArticleCategory', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -784,7 +784,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery A secondary query class using the current class as primary query
      */
-    public function useSiteQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useSiteQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinSite($relationAlias, $joinType)
@@ -804,7 +804,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      */
     public function withSiteQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useSiteQuery(
@@ -828,7 +828,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the EXISTS statement
      */
-    public function useSiteExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useSiteExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, $typeOfExists);
@@ -845,7 +845,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT EXISTS statement
      */
-    public function useSiteNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useSiteNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -863,7 +863,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the IN statement
      */
-    public function useInSiteQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInSiteQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, $typeOfIn);
@@ -880,7 +880,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT IN statement
      */
-    public function useNotInSiteQuery($modelAlias = null, $queryClass = null)
+    public function useNotInSiteQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, 'NOT IN');
@@ -957,7 +957,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\LinkQuery A secondary query class using the current class as primary query
      */
-    public function useLinkQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useLinkQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinLink($relationAlias, $joinType)
@@ -977,7 +977,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      */
     public function withLinkQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useLinkQuery(
@@ -1001,7 +1001,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\LinkQuery The inner query object of the EXISTS statement
      */
-    public function useLinkExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useLinkExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\LinkQuery */
         $q = $this->useExistsQuery('Link', $modelAlias, $queryClass, $typeOfExists);
@@ -1018,7 +1018,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\LinkQuery The inner query object of the NOT EXISTS statement
      */
-    public function useLinkNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useLinkNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\LinkQuery */
         $q = $this->useExistsQuery('Link', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1036,7 +1036,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\LinkQuery The inner query object of the IN statement
      */
-    public function useInLinkQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInLinkQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\LinkQuery */
         $q = $this->useInQuery('Link', $modelAlias, $queryClass, $typeOfIn);
@@ -1053,7 +1053,7 @@ abstract class ArticleCategoryQuery extends ModelCriteria
      *
      * @return \Model\LinkQuery The inner query object of the NOT IN statement
      */
-    public function useNotInLinkQuery($modelAlias = null, $queryClass = null)
+    public function useNotInLinkQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\LinkQuery */
         $q = $this->useInQuery('Link', $modelAlias, $queryClass, 'NOT IN');

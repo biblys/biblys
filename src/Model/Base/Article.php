@@ -1721,7 +1721,7 @@ abstract class Article implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getPubdate($format = null)
+    public function getPubdate(?string $format = null)
     {
         if ($format === null) {
             return $this->article_pubdate;
@@ -1763,7 +1763,7 @@ abstract class Article implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getKeywordsGenerated($format = null)
+    public function getKeywordsGenerated(?string $format = null)
     {
         if ($format === null) {
             return $this->article_keywords_generated;
@@ -1815,7 +1815,7 @@ abstract class Article implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getInsert($format = null)
+    public function getInsert(?string $format = null)
     {
         if ($format === null) {
             return $this->article_insert;
@@ -1837,7 +1837,7 @@ abstract class Article implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdate($format = null)
+    public function getUpdate(?string $format = null)
     {
         if ($format === null) {
             return $this->article_update;
@@ -1859,7 +1859,7 @@ abstract class Article implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->article_created;
@@ -1881,7 +1881,7 @@ abstract class Article implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->article_updated;
@@ -1953,7 +1953,7 @@ abstract class Article implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getDeletionDate($format = null)
+    public function getDeletionDate(?string $format = null)
     {
         if ($format === null) {
             return $this->article_deletion_date;
@@ -2710,7 +2710,7 @@ abstract class Article implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -2758,7 +2758,7 @@ abstract class Article implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -3466,7 +3466,7 @@ abstract class Article implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -3494,7 +3494,7 @@ abstract class Article implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -3776,13 +3776,13 @@ abstract class Article implements ActiveRecordInterface
             $this->article_availability_dilicom = (null !== $col) ? (int) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 35 + $startcol : ArticleTableMap::translateFieldName('Preorder', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->article_preorder = (null !== $col) ? (boolean) $col : null;
+            $this->article_preorder = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 36 + $startcol : ArticleTableMap::translateFieldName('Price', TableMap::TYPE_PHPNAME, $indexType)];
             $this->article_price = (null !== $col) ? (int) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 37 + $startcol : ArticleTableMap::translateFieldName('PriceEditable', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->article_price_editable = (null !== $col) ? (boolean) $col : null;
+            $this->article_price_editable = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 38 + $startcol : ArticleTableMap::translateFieldName('NewPrice', TableMap::TYPE_PHPNAME, $indexType)];
             $this->article_new_price = (null !== $col) ? (int) $col : null;
@@ -3905,10 +3905,10 @@ abstract class Article implements ActiveRecordInterface
             $this->article_updated = (null !== $col) ? PropelDateTime::newInstance($col, null, 'DateTime') : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 72 + $startcol : ArticleTableMap::translateFieldName('Done', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->article_done = (null !== $col) ? (boolean) $col : null;
+            $this->article_done = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 73 + $startcol : ArticleTableMap::translateFieldName('ToCheck', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->article_to_check = (null !== $col) ? (boolean) $col : null;
+            $this->article_to_check = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 74 + $startcol : ArticleTableMap::translateFieldName('DeletionBy', TableMap::TYPE_PHPNAME, $indexType)];
             $this->article_deletion_by = (null !== $col) ? (int) $col : null;
@@ -4098,19 +4098,18 @@ abstract class Article implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(ArticleTableMap::COL_ARTICLE_CREATED)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(ArticleTableMap::COL_ARTICLE_UPDATED)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(ArticleTableMap::COL_ARTICLE_UPDATED)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {
@@ -6631,7 +6630,7 @@ abstract class Article implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setPublisher(ChildPublisher $v = null)
+    public function setPublisher(?ChildPublisher $v = null)
     {
         if ($v === null) {
             $this->setPublisherId(NULL);
@@ -6682,7 +6681,7 @@ abstract class Article implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setBookCollection(ChildBookCollection $v = null)
+    public function setBookCollection(?ChildBookCollection $v = null)
     {
         if ($v === null) {
             $this->setCollectionId(NULL);
@@ -6733,7 +6732,7 @@ abstract class Article implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setCycle(ChildCycle $v = null)
+    public function setCycle(?ChildCycle $v = null)
     {
         if ($v === null) {
             $this->setCycleId(NULL);

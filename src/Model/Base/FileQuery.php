@@ -193,7 +193,7 @@ abstract class FileQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\File', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\File', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -1071,7 +1071,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery A secondary query class using the current class as primary query
      */
-    public function useSiteQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useSiteQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinSite($relationAlias, $joinType)
@@ -1091,7 +1091,7 @@ abstract class FileQuery extends ModelCriteria
      */
     public function withSiteQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useSiteQuery(
@@ -1115,7 +1115,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the EXISTS statement
      */
-    public function useSiteExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useSiteExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, $typeOfExists);
@@ -1132,7 +1132,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT EXISTS statement
      */
-    public function useSiteNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useSiteNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1150,7 +1150,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the IN statement
      */
-    public function useInSiteQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInSiteQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, $typeOfIn);
@@ -1167,7 +1167,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT IN statement
      */
-    public function useNotInSiteQuery($modelAlias = null, $queryClass = null)
+    public function useNotInSiteQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, 'NOT IN');
@@ -1246,7 +1246,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery A secondary query class using the current class as primary query
      */
-    public function useArticleQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useArticleQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinArticle($relationAlias, $joinType)
@@ -1266,7 +1266,7 @@ abstract class FileQuery extends ModelCriteria
      */
     public function withArticleQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useArticleQuery(
@@ -1290,7 +1290,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the EXISTS statement
      */
-    public function useArticleExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useArticleExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useExistsQuery('Article', $modelAlias, $queryClass, $typeOfExists);
@@ -1307,7 +1307,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the NOT EXISTS statement
      */
-    public function useArticleNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useArticleNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useExistsQuery('Article', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1325,7 +1325,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the IN statement
      */
-    public function useInArticleQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInArticleQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useInQuery('Article', $modelAlias, $queryClass, $typeOfIn);
@@ -1342,7 +1342,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the NOT IN statement
      */
-    public function useNotInArticleQuery($modelAlias = null, $queryClass = null)
+    public function useNotInArticleQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useInQuery('Article', $modelAlias, $queryClass, 'NOT IN');
@@ -1421,7 +1421,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\UserQuery A secondary query class using the current class as primary query
      */
-    public function useUserQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useUserQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinUser($relationAlias, $joinType)
@@ -1441,7 +1441,7 @@ abstract class FileQuery extends ModelCriteria
      */
     public function withUserQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useUserQuery(
@@ -1465,7 +1465,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the EXISTS statement
      */
-    public function useUserExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useUserExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useExistsQuery('User', $modelAlias, $queryClass, $typeOfExists);
@@ -1482,7 +1482,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the NOT EXISTS statement
      */
-    public function useUserNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useUserNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useExistsQuery('User', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1500,7 +1500,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the IN statement
      */
-    public function useInUserQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInUserQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useInQuery('User', $modelAlias, $queryClass, $typeOfIn);
@@ -1517,7 +1517,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\UserQuery The inner query object of the NOT IN statement
      */
-    public function useNotInUserQuery($modelAlias = null, $queryClass = null)
+    public function useNotInUserQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\UserQuery */
         $q = $this->useInQuery('User', $modelAlias, $queryClass, 'NOT IN');
@@ -1594,7 +1594,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\DownloadQuery A secondary query class using the current class as primary query
      */
-    public function useDownloadQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useDownloadQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinDownload($relationAlias, $joinType)
@@ -1614,7 +1614,7 @@ abstract class FileQuery extends ModelCriteria
      */
     public function withDownloadQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useDownloadQuery(
@@ -1638,7 +1638,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\DownloadQuery The inner query object of the EXISTS statement
      */
-    public function useDownloadExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useDownloadExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\DownloadQuery */
         $q = $this->useExistsQuery('Download', $modelAlias, $queryClass, $typeOfExists);
@@ -1655,7 +1655,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\DownloadQuery The inner query object of the NOT EXISTS statement
      */
-    public function useDownloadNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useDownloadNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\DownloadQuery */
         $q = $this->useExistsQuery('Download', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1673,7 +1673,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\DownloadQuery The inner query object of the IN statement
      */
-    public function useInDownloadQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInDownloadQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\DownloadQuery */
         $q = $this->useInQuery('Download', $modelAlias, $queryClass, $typeOfIn);
@@ -1690,7 +1690,7 @@ abstract class FileQuery extends ModelCriteria
      *
      * @return \Model\DownloadQuery The inner query object of the NOT IN statement
      */
-    public function useNotInDownloadQuery($modelAlias = null, $queryClass = null)
+    public function useNotInDownloadQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\DownloadQuery */
         $q = $this->useInQuery('Download', $modelAlias, $queryClass, 'NOT IN');

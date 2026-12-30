@@ -729,7 +729,7 @@ abstract class Link implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getDate($format = null)
+    public function getDate(?string $format = null)
     {
         if ($format === null) {
             return $this->link_date;
@@ -751,7 +751,7 @@ abstract class Link implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->link_created;
@@ -773,7 +773,7 @@ abstract class Link implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->link_updated;
@@ -1170,7 +1170,7 @@ abstract class Link implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -1198,7 +1198,7 @@ abstract class Link implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -1381,10 +1381,10 @@ abstract class Link implements ActiveRecordInterface
             $this->bundle_id = (null !== $col) ? (int) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 18 + $startcol : LinkTableMap::translateFieldName('Hide', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->link_hide = (null !== $col) ? (boolean) $col : null;
+            $this->link_hide = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 19 + $startcol : LinkTableMap::translateFieldName('DoNotReorder', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->link_do_not_reorder = (null !== $col) ? (boolean) $col : null;
+            $this->link_do_not_reorder = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 20 + $startcol : LinkTableMap::translateFieldName('SponsorAxysAccountId', TableMap::TYPE_PHPNAME, $indexType)];
             $this->link_sponsor_axys_account_id = (null !== $col) ? (int) $col : null;
@@ -1555,19 +1555,18 @@ abstract class Link implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(LinkTableMap::COL_LINK_CREATED)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(LinkTableMap::COL_LINK_UPDATED)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(LinkTableMap::COL_LINK_UPDATED)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {
@@ -2563,7 +2562,7 @@ abstract class Link implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setUser(ChildUser $v = null)
+    public function setUser(?ChildUser $v = null)
     {
         if ($v === null) {
             $this->setUserId(NULL);
@@ -2614,7 +2613,7 @@ abstract class Link implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setArticle(ChildArticle $v = null)
+    public function setArticle(?ChildArticle $v = null)
     {
         if ($v === null) {
             $this->setArticleId(NULL);
@@ -2665,7 +2664,7 @@ abstract class Link implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setArticleCategory(ChildArticleCategory $v = null)
+    public function setArticleCategory(?ChildArticleCategory $v = null)
     {
         if ($v === null) {
             $this->setRayonId(NULL);

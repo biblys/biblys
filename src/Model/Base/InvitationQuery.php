@@ -131,7 +131,7 @@ abstract class InvitationQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\Invitation', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\Invitation', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -734,7 +734,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery A secondary query class using the current class as primary query
      */
-    public function useSiteQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useSiteQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinSite($relationAlias, $joinType)
@@ -754,7 +754,7 @@ abstract class InvitationQuery extends ModelCriteria
      */
     public function withSiteQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useSiteQuery(
@@ -778,7 +778,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the EXISTS statement
      */
-    public function useSiteExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useSiteExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, $typeOfExists);
@@ -795,7 +795,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT EXISTS statement
      */
-    public function useSiteNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useSiteNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -813,7 +813,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the IN statement
      */
-    public function useInSiteQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInSiteQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, $typeOfIn);
@@ -830,7 +830,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT IN statement
      */
-    public function useNotInSiteQuery($modelAlias = null, $queryClass = null)
+    public function useNotInSiteQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, 'NOT IN');
@@ -907,7 +907,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\InvitationsArticlesQuery A secondary query class using the current class as primary query
      */
-    public function useInvitationsArticlesQuery($relationAlias = null, $joinType = Criteria::INNER_JOIN)
+    public function useInvitationsArticlesQuery(?string $relationAlias = null, string $joinType = Criteria::INNER_JOIN)
     {
         return $this
             ->joinInvitationsArticles($relationAlias, $joinType)
@@ -927,7 +927,7 @@ abstract class InvitationQuery extends ModelCriteria
      */
     public function withInvitationsArticlesQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::INNER_JOIN
     ) {
         $relatedQuery = $this->useInvitationsArticlesQuery(
@@ -951,7 +951,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\InvitationsArticlesQuery The inner query object of the EXISTS statement
      */
-    public function useInvitationsArticlesExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useInvitationsArticlesExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\InvitationsArticlesQuery */
         $q = $this->useExistsQuery('InvitationsArticles', $modelAlias, $queryClass, $typeOfExists);
@@ -968,7 +968,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\InvitationsArticlesQuery The inner query object of the NOT EXISTS statement
      */
-    public function useInvitationsArticlesNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useInvitationsArticlesNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\InvitationsArticlesQuery */
         $q = $this->useExistsQuery('InvitationsArticles', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -986,7 +986,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\InvitationsArticlesQuery The inner query object of the IN statement
      */
-    public function useInInvitationsArticlesQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInInvitationsArticlesQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\InvitationsArticlesQuery */
         $q = $this->useInQuery('InvitationsArticles', $modelAlias, $queryClass, $typeOfIn);
@@ -1003,7 +1003,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return \Model\InvitationsArticlesQuery The inner query object of the NOT IN statement
      */
-    public function useNotInInvitationsArticlesQuery($modelAlias = null, $queryClass = null)
+    public function useNotInInvitationsArticlesQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\InvitationsArticlesQuery */
         $q = $this->useInQuery('InvitationsArticles', $modelAlias, $queryClass, 'NOT IN');
@@ -1019,7 +1019,7 @@ abstract class InvitationQuery extends ModelCriteria
      *
      * @return $this The current query, for fluid interface
      */
-    public function filterByArticle($article, string $comparison = null)
+    public function filterByArticle($article, ?string $comparison = null)
     {
         $this
             ->useInvitationsArticlesQuery()

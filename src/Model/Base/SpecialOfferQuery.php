@@ -25,6 +25,7 @@ use Propel\Runtime\Exception\PropelException;
  * @method     ChildSpecialOfferQuery orderByDescription($order = Criteria::ASC) Order by the description column
  * @method     ChildSpecialOfferQuery orderByTargetCollectionId($order = Criteria::ASC) Order by the target_collection_id column
  * @method     ChildSpecialOfferQuery orderByTargetQuantity($order = Criteria::ASC) Order by the target_quantity column
+ * @method     ChildSpecialOfferQuery orderByTargetAmount($order = Criteria::ASC) Order by the target_amount column
  * @method     ChildSpecialOfferQuery orderByFreeArticleId($order = Criteria::ASC) Order by the free_article_id column
  * @method     ChildSpecialOfferQuery orderByStartDate($order = Criteria::ASC) Order by the start_date column
  * @method     ChildSpecialOfferQuery orderByEndDate($order = Criteria::ASC) Order by the end_date column
@@ -37,6 +38,7 @@ use Propel\Runtime\Exception\PropelException;
  * @method     ChildSpecialOfferQuery groupByDescription() Group by the description column
  * @method     ChildSpecialOfferQuery groupByTargetCollectionId() Group by the target_collection_id column
  * @method     ChildSpecialOfferQuery groupByTargetQuantity() Group by the target_quantity column
+ * @method     ChildSpecialOfferQuery groupByTargetAmount() Group by the target_amount column
  * @method     ChildSpecialOfferQuery groupByFreeArticleId() Group by the free_article_id column
  * @method     ChildSpecialOfferQuery groupByStartDate() Group by the start_date column
  * @method     ChildSpecialOfferQuery groupByEndDate() Group by the end_date column
@@ -92,6 +94,7 @@ use Propel\Runtime\Exception\PropelException;
  * @method     ChildSpecialOffer|null findOneByDescription(string $description) Return the first ChildSpecialOffer filtered by the description column
  * @method     ChildSpecialOffer|null findOneByTargetCollectionId(int $target_collection_id) Return the first ChildSpecialOffer filtered by the target_collection_id column
  * @method     ChildSpecialOffer|null findOneByTargetQuantity(int $target_quantity) Return the first ChildSpecialOffer filtered by the target_quantity column
+ * @method     ChildSpecialOffer|null findOneByTargetAmount(int $target_amount) Return the first ChildSpecialOffer filtered by the target_amount column
  * @method     ChildSpecialOffer|null findOneByFreeArticleId(int $free_article_id) Return the first ChildSpecialOffer filtered by the free_article_id column
  * @method     ChildSpecialOffer|null findOneByStartDate(string $start_date) Return the first ChildSpecialOffer filtered by the start_date column
  * @method     ChildSpecialOffer|null findOneByEndDate(string $end_date) Return the first ChildSpecialOffer filtered by the end_date column
@@ -107,6 +110,7 @@ use Propel\Runtime\Exception\PropelException;
  * @method     ChildSpecialOffer requireOneByDescription(string $description) Return the first ChildSpecialOffer filtered by the description column and throws \Propel\Runtime\Exception\EntityNotFoundException when not found
  * @method     ChildSpecialOffer requireOneByTargetCollectionId(int $target_collection_id) Return the first ChildSpecialOffer filtered by the target_collection_id column and throws \Propel\Runtime\Exception\EntityNotFoundException when not found
  * @method     ChildSpecialOffer requireOneByTargetQuantity(int $target_quantity) Return the first ChildSpecialOffer filtered by the target_quantity column and throws \Propel\Runtime\Exception\EntityNotFoundException when not found
+ * @method     ChildSpecialOffer requireOneByTargetAmount(int $target_amount) Return the first ChildSpecialOffer filtered by the target_amount column and throws \Propel\Runtime\Exception\EntityNotFoundException when not found
  * @method     ChildSpecialOffer requireOneByFreeArticleId(int $free_article_id) Return the first ChildSpecialOffer filtered by the free_article_id column and throws \Propel\Runtime\Exception\EntityNotFoundException when not found
  * @method     ChildSpecialOffer requireOneByStartDate(string $start_date) Return the first ChildSpecialOffer filtered by the start_date column and throws \Propel\Runtime\Exception\EntityNotFoundException when not found
  * @method     ChildSpecialOffer requireOneByEndDate(string $end_date) Return the first ChildSpecialOffer filtered by the end_date column and throws \Propel\Runtime\Exception\EntityNotFoundException when not found
@@ -128,6 +132,8 @@ use Propel\Runtime\Exception\PropelException;
  * @psalm-method Collection&\Traversable<ChildSpecialOffer> findByTargetCollectionId(int|array<int> $target_collection_id) Return ChildSpecialOffer objects filtered by the target_collection_id column
  * @method     ChildSpecialOffer[]|Collection findByTargetQuantity(int|array<int> $target_quantity) Return ChildSpecialOffer objects filtered by the target_quantity column
  * @psalm-method Collection&\Traversable<ChildSpecialOffer> findByTargetQuantity(int|array<int> $target_quantity) Return ChildSpecialOffer objects filtered by the target_quantity column
+ * @method     ChildSpecialOffer[]|Collection findByTargetAmount(int|array<int> $target_amount) Return ChildSpecialOffer objects filtered by the target_amount column
+ * @psalm-method Collection&\Traversable<ChildSpecialOffer> findByTargetAmount(int|array<int> $target_amount) Return ChildSpecialOffer objects filtered by the target_amount column
  * @method     ChildSpecialOffer[]|Collection findByFreeArticleId(int|array<int> $free_article_id) Return ChildSpecialOffer objects filtered by the free_article_id column
  * @psalm-method Collection&\Traversable<ChildSpecialOffer> findByFreeArticleId(int|array<int> $free_article_id) Return ChildSpecialOffer objects filtered by the free_article_id column
  * @method     ChildSpecialOffer[]|Collection findByStartDate(string|array<string> $start_date) Return ChildSpecialOffer objects filtered by the start_date column
@@ -153,7 +159,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\SpecialOffer', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\SpecialOffer', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -237,7 +243,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      */
     protected function findPkSimple($key, ConnectionInterface $con)
     {
-        $sql = 'SELECT id, site_id, name, description, target_collection_id, target_quantity, free_article_id, start_date, end_date, created_at, updated_at FROM special_offers WHERE id = :p0';
+        $sql = 'SELECT id, site_id, name, description, target_collection_id, target_quantity, target_amount, free_article_id, start_date, end_date, created_at, updated_at FROM special_offers WHERE id = :p0';
         try {
             $stmt = $con->prepare($sql);
             $stmt->bindValue(':p0', $key, PDO::PARAM_INT);
@@ -564,6 +570,49 @@ abstract class SpecialOfferQuery extends ModelCriteria
     }
 
     /**
+     * Filter the query on the target_amount column
+     *
+     * Example usage:
+     * <code>
+     * $query->filterByTargetAmount(1234); // WHERE target_amount = 1234
+     * $query->filterByTargetAmount(array(12, 34)); // WHERE target_amount IN (12, 34)
+     * $query->filterByTargetAmount(array('min' => 12)); // WHERE target_amount > 12
+     * </code>
+     *
+     * @param mixed $targetAmount The value to use as filter.
+     *              Use scalar values for equality.
+     *              Use array values for in_array() equivalent.
+     *              Use associative array('min' => $minValue, 'max' => $maxValue) for intervals.
+     * @param string|null $comparison Operator to use for the column comparison, defaults to Criteria::EQUAL
+     *
+     * @return $this The current query, for fluid interface
+     */
+    public function filterByTargetAmount($targetAmount = null, ?string $comparison = null)
+    {
+        if (is_array($targetAmount)) {
+            $useMinMax = false;
+            if (isset($targetAmount['min'])) {
+                $this->addUsingAlias(SpecialOfferTableMap::COL_TARGET_AMOUNT, $targetAmount['min'], Criteria::GREATER_EQUAL);
+                $useMinMax = true;
+            }
+            if (isset($targetAmount['max'])) {
+                $this->addUsingAlias(SpecialOfferTableMap::COL_TARGET_AMOUNT, $targetAmount['max'], Criteria::LESS_EQUAL);
+                $useMinMax = true;
+            }
+            if ($useMinMax) {
+                return $this;
+            }
+            if (null === $comparison) {
+                $comparison = Criteria::IN;
+            }
+        }
+
+        $this->addUsingAlias(SpecialOfferTableMap::COL_TARGET_AMOUNT, $targetAmount, $comparison);
+
+        return $this;
+    }
+
+    /**
      * Filter the query on the free_article_id column
      *
      * Example usage:
@@ -860,7 +909,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery A secondary query class using the current class as primary query
      */
-    public function useSiteQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useSiteQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinSite($relationAlias, $joinType)
@@ -880,7 +929,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      */
     public function withSiteQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useSiteQuery(
@@ -904,7 +953,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the EXISTS statement
      */
-    public function useSiteExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useSiteExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, $typeOfExists);
@@ -921,7 +970,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT EXISTS statement
      */
-    public function useSiteNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useSiteNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useExistsQuery('Site', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -939,7 +988,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the IN statement
      */
-    public function useInSiteQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInSiteQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, $typeOfIn);
@@ -956,7 +1005,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\SiteQuery The inner query object of the NOT IN statement
      */
-    public function useNotInSiteQuery($modelAlias = null, $queryClass = null)
+    public function useNotInSiteQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\SiteQuery */
         $q = $this->useInQuery('Site', $modelAlias, $queryClass, 'NOT IN');
@@ -1000,7 +1049,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return $this The current query, for fluid interface
      */
-    public function joinTargetCollection(?string $relationAlias = null, ?string $joinType = Criteria::INNER_JOIN)
+    public function joinTargetCollection(?string $relationAlias = null, ?string $joinType = Criteria::LEFT_JOIN)
     {
         $tableMap = $this->getTableMap();
         $relationMap = $tableMap->getRelation('TargetCollection');
@@ -1035,7 +1084,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\BookCollectionQuery A secondary query class using the current class as primary query
      */
-    public function useTargetCollectionQuery($relationAlias = null, $joinType = Criteria::INNER_JOIN)
+    public function useTargetCollectionQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinTargetCollection($relationAlias, $joinType)
@@ -1055,8 +1104,8 @@ abstract class SpecialOfferQuery extends ModelCriteria
      */
     public function withTargetCollectionQuery(
         callable $callable,
-        string $relationAlias = null,
-        ?string $joinType = Criteria::INNER_JOIN
+        ?string $relationAlias = null,
+        ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useTargetCollectionQuery(
             $relationAlias,
@@ -1079,7 +1128,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\BookCollectionQuery The inner query object of the EXISTS statement
      */
-    public function useTargetCollectionExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useTargetCollectionExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\BookCollectionQuery */
         $q = $this->useExistsQuery('TargetCollection', $modelAlias, $queryClass, $typeOfExists);
@@ -1096,7 +1145,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\BookCollectionQuery The inner query object of the NOT EXISTS statement
      */
-    public function useTargetCollectionNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useTargetCollectionNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\BookCollectionQuery */
         $q = $this->useExistsQuery('TargetCollection', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1114,7 +1163,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\BookCollectionQuery The inner query object of the IN statement
      */
-    public function useInTargetCollectionQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInTargetCollectionQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\BookCollectionQuery */
         $q = $this->useInQuery('TargetCollection', $modelAlias, $queryClass, $typeOfIn);
@@ -1131,7 +1180,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\BookCollectionQuery The inner query object of the NOT IN statement
      */
-    public function useNotInTargetCollectionQuery($modelAlias = null, $queryClass = null)
+    public function useNotInTargetCollectionQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\BookCollectionQuery */
         $q = $this->useInQuery('TargetCollection', $modelAlias, $queryClass, 'NOT IN');
@@ -1210,7 +1259,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery A secondary query class using the current class as primary query
      */
-    public function useFreeArticleQuery($relationAlias = null, $joinType = Criteria::INNER_JOIN)
+    public function useFreeArticleQuery(?string $relationAlias = null, string $joinType = Criteria::INNER_JOIN)
     {
         return $this
             ->joinFreeArticle($relationAlias, $joinType)
@@ -1230,7 +1279,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      */
     public function withFreeArticleQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::INNER_JOIN
     ) {
         $relatedQuery = $this->useFreeArticleQuery(
@@ -1254,7 +1303,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the EXISTS statement
      */
-    public function useFreeArticleExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useFreeArticleExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useExistsQuery('FreeArticle', $modelAlias, $queryClass, $typeOfExists);
@@ -1271,7 +1320,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the NOT EXISTS statement
      */
-    public function useFreeArticleNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useFreeArticleNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useExistsQuery('FreeArticle', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1289,7 +1338,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the IN statement
      */
-    public function useInFreeArticleQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInFreeArticleQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useInQuery('FreeArticle', $modelAlias, $queryClass, $typeOfIn);
@@ -1306,7 +1355,7 @@ abstract class SpecialOfferQuery extends ModelCriteria
      *
      * @return \Model\ArticleQuery The inner query object of the NOT IN statement
      */
-    public function useNotInFreeArticleQuery($modelAlias = null, $queryClass = null)
+    public function useNotInFreeArticleQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ArticleQuery */
         $q = $this->useInQuery('FreeArticle', $modelAlias, $queryClass, 'NOT IN');

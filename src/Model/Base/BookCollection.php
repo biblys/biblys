@@ -634,7 +634,7 @@ abstract class BookCollection implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getInsert($format = null)
+    public function getInsert(?string $format = null)
     {
         if ($format === null) {
             return $this->collection_insert;
@@ -656,7 +656,7 @@ abstract class BookCollection implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdate($format = null)
+    public function getUpdate(?string $format = null)
     {
         if ($format === null) {
             return $this->collection_update;
@@ -708,7 +708,7 @@ abstract class BookCollection implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getCreatedAt($format = null)
+    public function getCreatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->collection_created;
@@ -730,7 +730,7 @@ abstract class BookCollection implements ActiveRecordInterface
      *
      * @psalm-return ($format is null ? DateTime|null : string|null)
      */
-    public function getUpdatedAt($format = null)
+    public function getUpdatedAt(?string $format = null)
     {
         if ($format === null) {
             return $this->collection_updated;
@@ -919,7 +919,7 @@ abstract class BookCollection implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -967,7 +967,7 @@ abstract class BookCollection implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -1075,7 +1075,7 @@ abstract class BookCollection implements ActiveRecordInterface
             if (is_string($v)) {
                 $v = in_array(strtolower($v), array('false', 'off', '-', 'no', 'n', '0', '')) ? false : true;
             } else {
-                $v = (boolean) $v;
+                $v = (bool) $v;
             }
         }
 
@@ -1192,13 +1192,13 @@ abstract class BookCollection implements ActiveRecordInterface
             $this->collection_desc = (null !== $col) ? (string) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 8 + $startcol : BookCollectionTableMap::translateFieldName('Ignorenum', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->collection_ignorenum = (null !== $col) ? (boolean) $col : null;
+            $this->collection_ignorenum = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 9 + $startcol : BookCollectionTableMap::translateFieldName('Orderby', TableMap::TYPE_PHPNAME, $indexType)];
             $this->collection_orderby = (null !== $col) ? (string) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 10 + $startcol : BookCollectionTableMap::translateFieldName('IncorrectWeights', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->collection_incorrect_weights = (null !== $col) ? (boolean) $col : null;
+            $this->collection_incorrect_weights = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 11 + $startcol : BookCollectionTableMap::translateFieldName('NoosfereId', TableMap::TYPE_PHPNAME, $indexType)];
             $this->collection_noosfere_id = (null !== $col) ? (int) $col : null;
@@ -1219,7 +1219,7 @@ abstract class BookCollection implements ActiveRecordInterface
             $this->collection_hits = (null !== $col) ? (int) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 15 + $startcol : BookCollectionTableMap::translateFieldName('Duplicate', TableMap::TYPE_PHPNAME, $indexType)];
-            $this->collection_duplicate = (null !== $col) ? (boolean) $col : null;
+            $this->collection_duplicate = (null !== $col) ? (bool) $col : null;
 
             $col = $row[TableMap::TYPE_NUM == $indexType ? 16 + $startcol : BookCollectionTableMap::translateFieldName('CreatedAt', TableMap::TYPE_PHPNAME, $indexType)];
             if ($col === '0000-00-00 00:00:00') {
@@ -1377,19 +1377,18 @@ abstract class BookCollection implements ActiveRecordInterface
             if ($isInsert) {
                 $ret = $ret && $this->preInsert($con);
                 // timestampable behavior
-                $time = time();
-                $highPrecision = \Propel\Runtime\Util\PropelDateTime::createHighPrecision();
+                $mtime = microtime(true);
                 if (!$this->isColumnModified(BookCollectionTableMap::COL_COLLECTION_CREATED)) {
-                    $this->setCreatedAt($highPrecision);
+                    $this->setCreatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
                 if (!$this->isColumnModified(BookCollectionTableMap::COL_COLLECTION_UPDATED)) {
-                    $this->setUpdatedAt($highPrecision);
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(PropelDateTime::formatMicrotime($mtime), 'DateTime'));
                 }
             } else {
                 $ret = $ret && $this->preUpdate($con);
                 // timestampable behavior
                 if ($this->isModified() && !$this->isColumnModified(BookCollectionTableMap::COL_COLLECTION_UPDATED)) {
-                    $this->setUpdatedAt(\Propel\Runtime\Util\PropelDateTime::createHighPrecision());
+                    $this->setUpdatedAt(PropelDateTime::createHighPrecision(null, 'DateTime'));
                 }
             }
             if ($ret) {
@@ -1469,9 +1468,10 @@ abstract class BookCollection implements ActiveRecordInterface
 
             if ($this->specialOffersScheduledForDeletion !== null) {
                 if (!$this->specialOffersScheduledForDeletion->isEmpty()) {
-                    \Model\SpecialOfferQuery::create()
-                        ->filterByPrimaryKeys($this->specialOffersScheduledForDeletion->getPrimaryKeys(false))
-                        ->delete($con);
+                    foreach ($this->specialOffersScheduledForDeletion as $specialOffer) {
+                        // need to save related object because we set the relation to null
+                        $specialOffer->save($con);
+                    }
                     $this->specialOffersScheduledForDeletion = null;
                 }
             }
@@ -2304,7 +2304,7 @@ abstract class BookCollection implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setPublisher(ChildPublisher $v = null)
+    public function setPublisher(?ChildPublisher $v = null)
     {
         if ($v === null) {
             $this->setPublisherId(NULL);
@@ -2892,7 +2892,7 @@ abstract class BookCollection implements ActiveRecordInterface
                 $this->specialOffersScheduledForDeletion = clone $this->collSpecialOffers;
                 $this->specialOffersScheduledForDeletion->clear();
             }
-            $this->specialOffersScheduledForDeletion[]= clone $specialOffer;
+            $this->specialOffersScheduledForDeletion[]= $specialOffer;
             $specialOffer->setTargetCollection(null);
         }
 

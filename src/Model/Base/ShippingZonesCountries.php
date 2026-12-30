@@ -1087,7 +1087,7 @@ abstract class ShippingZonesCountries implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setShippingZone(ChildShippingZone $v = null)
+    public function setShippingZone(?ChildShippingZone $v = null)
     {
         if ($v === null) {
             $this->setShippingZoneId(NULL);
@@ -1138,7 +1138,7 @@ abstract class ShippingZonesCountries implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setCountry(ChildCountry $v = null)
+    public function setCountry(?ChildCountry $v = null)
     {
         if ($v === null) {
             $this->setCountryId(NULL);

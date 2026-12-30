@@ -175,7 +175,7 @@ abstract class EventQuery extends ModelCriteria
      * @param string $modelName The phpName of a model, e.g. 'Book'
      * @param string $modelAlias The alias for the model in this query, e.g. 'b'
      */
-    public function __construct($dbName = 'default', $modelName = '\\Model\\Event', $modelAlias = null)
+    public function __construct($dbName = 'default', $modelName = '\\Model\\Event', ?string $modelAlias = null)
     {
         parent::__construct($dbName, $modelName, $modelAlias);
     }
@@ -1093,7 +1093,7 @@ abstract class EventQuery extends ModelCriteria
      *
      * @return \Model\ImageQuery A secondary query class using the current class as primary query
      */
-    public function useImageQuery($relationAlias = null, $joinType = Criteria::LEFT_JOIN)
+    public function useImageQuery(?string $relationAlias = null, string $joinType = Criteria::LEFT_JOIN)
     {
         return $this
             ->joinImage($relationAlias, $joinType)
@@ -1113,7 +1113,7 @@ abstract class EventQuery extends ModelCriteria
      */
     public function withImageQuery(
         callable $callable,
-        string $relationAlias = null,
+        ?string $relationAlias = null,
         ?string $joinType = Criteria::LEFT_JOIN
     ) {
         $relatedQuery = $this->useImageQuery(
@@ -1137,7 +1137,7 @@ abstract class EventQuery extends ModelCriteria
      *
      * @return \Model\ImageQuery The inner query object of the EXISTS statement
      */
-    public function useImageExistsQuery($modelAlias = null, $queryClass = null, $typeOfExists = 'EXISTS')
+    public function useImageExistsQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfExists = 'EXISTS')
     {
         /** @var $q \Model\ImageQuery */
         $q = $this->useExistsQuery('Image', $modelAlias, $queryClass, $typeOfExists);
@@ -1154,7 +1154,7 @@ abstract class EventQuery extends ModelCriteria
      *
      * @return \Model\ImageQuery The inner query object of the NOT EXISTS statement
      */
-    public function useImageNotExistsQuery($modelAlias = null, $queryClass = null)
+    public function useImageNotExistsQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ImageQuery */
         $q = $this->useExistsQuery('Image', $modelAlias, $queryClass, 'NOT EXISTS');
@@ -1172,7 +1172,7 @@ abstract class EventQuery extends ModelCriteria
      *
      * @return \Model\ImageQuery The inner query object of the IN statement
      */
-    public function useInImageQuery($modelAlias = null, $queryClass = null, $typeOfIn = 'IN')
+    public function useInImageQuery(?string $modelAlias = null, ?string $queryClass = null, string $typeOfIn = 'IN')
     {
         /** @var $q \Model\ImageQuery */
         $q = $this->useInQuery('Image', $modelAlias, $queryClass, $typeOfIn);
@@ -1189,7 +1189,7 @@ abstract class EventQuery extends ModelCriteria
      *
      * @return \Model\ImageQuery The inner query object of the NOT IN statement
      */
-    public function useNotInImageQuery($modelAlias = null, $queryClass = null)
+    public function useNotInImageQuery(?string $modelAlias = null, ?string $queryClass = null)
     {
         /** @var $q \Model\ImageQuery */
         $q = $this->useInQuery('Image', $modelAlias, $queryClass, 'NOT IN');

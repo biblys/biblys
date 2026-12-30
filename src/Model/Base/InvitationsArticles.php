@@ -1087,7 +1087,7 @@ abstract class InvitationsArticles implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setInvitation(ChildInvitation $v = null)
+    public function setInvitation(?ChildInvitation $v = null)
     {
         if ($v === null) {
             $this->setInvitationId(NULL);
@@ -1138,7 +1138,7 @@ abstract class InvitationsArticles implements ActiveRecordInterface
      * @return $this The current object (for fluent API support)
      * @throws \Propel\Runtime\Exception\PropelException
      */
-    public function setArticle(ChildArticle $v = null)
+    public function setArticle(?ChildArticle $v = null)
     {
         if ($v === null) {
             $this->setArticleId(NULL);
