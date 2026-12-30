@@ -18,7 +18,6 @@
 
 namespace ApiBundle\Controller;
 
-use Biblys\Service\Config;
 use Biblys\Service\CurrentSite;
 use Biblys\Service\CurrentUser;
 use Biblys\Test\ModelFactory;
@@ -143,14 +142,13 @@ class ShippingControllerTest extends TestCase
 
         $shippingZone = ModelFactory::createShippingZone(name: "Zone Outre-Mer 2");
 
-        $config = new Config();
         $currentUser = Mockery::mock(CurrentUser::class);
         $currentUser->shouldReceive("authAdmin")->once()->andReturn(true);
 
         // when
         $content = '{"id":"","mode":"Colissimo","type":"colissimo","zone_id":"'.$shippingZone->getId().'","max_weight":"21","min_amount":"71","max_amount":"76","max_articles":"90","fee":"57","info":"Expedition sous 72h"}';
         $request = RequestFactory::createAuthRequestForAdminUser($content);
-        $response = $controller->createAction($request, $config, $currentUser);
+        $response = $controller->createAction($request, $currentUser);
 
         // then
         $this->assertEquals(
@@ -169,7 +167,6 @@ class ShippingControllerTest extends TestCase
         $this->assertEquals(76, $fee["max_amount"]);
         $this->assertEquals(90, $fee["max_articles"]);
         $this->assertEquals("Expedition sous 72h", $fee["info"]);
-        $createdFee = ShippingOptionQuery::create()->findPk($fee["id"]);
     }
 
     /**
