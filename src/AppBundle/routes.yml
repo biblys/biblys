@@ -1015,6 +1015,11 @@ user_signup_with_token:
   path: /user/signup-with-token
   controller: AppBundle\Controller\UserController::signupWithTokenAction
 
+user_confirm_signup:
+  methods: POST
+  path: /user/signup-with-token
+  controller: AppBundle\Controller\UserController::confirmSignupAction
+
 user_account:
   path: /user/account
   controller: AppBundle\Controller\UserController::account

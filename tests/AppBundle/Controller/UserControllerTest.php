@@ -648,6 +648,40 @@ class UserControllerTest extends TestCase
         $controller->signupWithTokenAction(
             queryParams: $queryParamsService,
             tokenService: $tokenService,
+            templateService: Mockery::mock(TemplateService::class),
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testConfirmSignupWithInvalidTokenAction()
+    {
+        // given
+        $controller = new UserController();
+        $site = ModelFactory::createSite();
+        ModelFactory::createUser(email: "new-@paronymie.fr");
+        $bodyParamsService = Mockery::mock(BodyParamsService::class);
+        $bodyParamsService->shouldReceive("parse")->with(["token" => ["type" => "string"]]);
+        $bodyParamsService->shouldReceive("get")->with("token")->andReturn("signup_token");
+        $tokenService = Mockery::mock(TokenService::class);
+        $tokenService->shouldReceive("decodeLoginToken")->andReturn([
+            "email" => "existing-user@paronymie.fr",
+            "action" => "login-by-email",
+            "after_login_url" => "/continue",
+        ]);
+        $currentSite = new CurrentSite($site);
+        $urlGenerator = Mockery::mock(UrlGenerator::class);
+        $session = Mockery::mock(Session::class);
+
+        // then
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessage("Ce lien d'inscription est invalide.");
+
+        // when
+        $controller->confirmSignupAction(
+            bodyParams: $bodyParamsService,
+            tokenService: $tokenService,
             currentSite: $currentSite,
             urlGenerator: $urlGenerator,
             session: $session,
@@ -685,6 +719,41 @@ class UserControllerTest extends TestCase
         $controller->signupWithTokenAction(
             queryParams: $queryParamsService,
             tokenService: $tokenService,
+            templateService: Mockery::mock(TemplateService::class),
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testConfirmSignupForExistingUser()
+    {
+        // given
+        $controller = new UserController();
+        $site = ModelFactory::createSite();
+        ModelFactory::createUser(email: "existing-user@paronymie.fr");
+        $bodyParamsService = Mockery::mock(BodyParamsService::class);
+        $bodyParamsService->shouldReceive("parse")->with(["token" => ["type" => "string"]]);
+        $bodyParamsService->shouldReceive("get")->with("token")->andReturn("signup_token");
+        $tokenService = Mockery::mock(TokenService::class);
+        $tokenService->shouldReceive("decodeLoginToken")->andReturn([
+            "email" => "existing-user@paronymie.fr",
+            "action" => "signup-by-email",
+            "after_login_url" => "/continue",
+        ]);
+        $currentSite = new CurrentSite($site);
+        $urlGenerator = Mockery::mock(UrlGenerator::class);
+        $session = Mockery::mock(Session::class);
+
+
+        // then
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessage("Ce lien d'inscription est invalide.");
+
+        // when
+        $controller->confirmSignupAction(
+            bodyParams: $bodyParamsService,
+            tokenService: $tokenService,
             currentSite: $currentSite,
             urlGenerator: $urlGenerator,
             session: $session,
@@ -694,13 +763,52 @@ class UserControllerTest extends TestCase
     /**
      * @throws Exception
      */
-    public function testSignupWithToken()
+    public function testSignupWithTokenDisplaysConfirmationWithoutCreatingAccount()
     {
         // given
         $controller = new UserController();
         $queryParamsService = Mockery::mock(QueryParamsService::class);
         $queryParamsService->shouldReceive("parse")->with(["token" => ["type" => "string"]]);
         $queryParamsService->shouldReceive("get")->with("token")->andReturn("signup_token");
+        $tokenService = Mockery::mock(TokenService::class);
+        $tokenService->shouldReceive("decodeLoginToken")->andReturn([
+            "email" => "new-user@paronymie.fr",
+            "action" => "signup-by-email",
+            "after_login_url" => "/continue",
+        ]);
+        $templateService = Mockery::mock(TemplateService::class);
+        $templateService->shouldReceive("renderResponse")
+            ->with(
+                "AppBundle:User:confirm-signup.html.twig",
+                ["email" => "new-user@paronymie.fr", "token" => "signup_token"],
+                true,
+            )
+            ->once()
+            ->andReturn(new Response());
+
+        // when
+        $response = $controller->signupWithTokenAction(
+            queryParams: $queryParamsService,
+            tokenService: $tokenService,
+            templateService: $templateService,
+        );
+
+        // then
+        $user = UserQuery::create()->findOneByEmail("new-user@paronymie.fr");
+        $this->assertNull($user);
+        $this->assertEquals("noindex, nofollow", $response->headers->get("X-Robots-Tag"));
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testConfirmSignup()
+    {
+        // given
+        $controller = new UserController();
+        $bodyParamsService = Mockery::mock(BodyParamsService::class);
+        $bodyParamsService->shouldReceive("parse")->with(["token" => ["type" => "string"]]);
+        $bodyParamsService->shouldReceive("get")->with("token")->andReturn("signup_token");
         $tokenService = Mockery::mock(TokenService::class);
         $tokenService->shouldReceive("decodeLoginToken")->andReturn([
             "email" => "new-user@paronymie.fr",
@@ -718,8 +826,8 @@ class UserControllerTest extends TestCase
         $session->shouldReceive("getFlashBag")->andReturn($flashBag);
 
         // when
-        $response = $controller->signupWithTokenAction(
-            queryParams: $queryParamsService,
+        $response = $controller->confirmSignupAction(
+            bodyParams: $bodyParamsService,
             tokenService: $tokenService,
             currentSite: $currentSite,
             urlGenerator: $urlGenerator,
