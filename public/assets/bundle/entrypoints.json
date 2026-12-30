@@ -2,7 +2,7 @@
   "entrypoints": {
     "app": {
       "js": [
-        "/assets/bundle/runtime.8f16a95e.js",
+        "/assets/bundle/runtime.40fe9804.js",
         "/assets/bundle/app.f7f2c2fc.js"
       ],
       "css": [
@@ -11,7 +11,7 @@
     },
     "admin": {
       "js": [
-        "/assets/bundle/runtime.8f16a95e.js",
+        "/assets/bundle/runtime.40fe9804.js",
         "/assets/bundle/admin.f028ee6d.js"
       ]
     }
