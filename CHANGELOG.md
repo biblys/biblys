@@ -7,6 +7,8 @@
 - La fonctionnalité Inventaires est de nouveau disponible dans
   l'administration. Il est possible de créer un inventaire depuis la page
   Inventaires.
+- Les options d'expédition peuvent être modifiées ou supprimées sans avoir à les
+  archiver : les commandes passées conservent leur tarif.
 
 ### Corrections
 

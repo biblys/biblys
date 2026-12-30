@@ -129,7 +129,6 @@ export default class Shipping {
     `);
     const actionsCell = createElementFromHTML('<td class="action-buttons"></td>');
     actionsCell.appendChild(this.renderEditIcon(range, tr));
-    actionsCell.appendChild(this.renderArchiveIcon(range, tr));
     actionsCell.appendChild(this.renderDeleteIcon(range));
     tr.appendChild(actionsCell);
     return tr;
@@ -141,24 +140,7 @@ export default class Shipping {
         <span class="fa fa-pencil pointer" aria-label="modifier l'option'"></span>
       </span>`
     );
-    icon.addEventListener('click', () => this.onRangeEditButtonClick(range, tr));
-    return icon;
-  }
-
-  onRangeEditButtonClick(range, tr) {
-    const confirm = window.confirm(`Modifier une option existante peut impacter les commandes en cours. Il est recommandé de créer une nouvelle option et d'archiver l'ancienne plutôt que de modifier une option existante. Voulez-vous vraiment modifier l'option ${range.mode}?`);
-    if (confirm) {
-      this.showRangeEditForm(range, tr);
-    }
-  }
-
-  renderArchiveIcon(range) {
-    const icon = createElementFromHTML(
-      `<span class="btn btn-warning btn-sm">
-        <span class="fa fa-archive pointer" aria-label="Archiver l'option"></span>
-      </span>`
-    );
-    icon.addEventListener('click', () => this.archiveRange(range));
+    icon.addEventListener('click', () => this.showRangeEditForm(range, tr));
     return icon;
   }
 
@@ -314,29 +296,6 @@ export default class Shipping {
     form.addEventListener('submit', onSubmit.bind(this));
 
     return form;
-  }
-
-  archiveRange(range) {
-    const confirm = window.confirm(`Voulez-vous vraiment archiver l'option ${range.mode}?`);
-    if (!confirm) {
-      return;
-    }
-
-    const loader = new Biblys.Notification('Archivage en cours…', { loader: true, sticky: true });
-    fetch(`/api/admin/shipping/${range.id}/archive`, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' }
-    })
-      .then((response) => this._handleEmptyResponse(loader, response))
-      .then(() => {
-        new Biblys.Notification(`L'option <strong>${range.mode}</strong> a bien été archivée.`, {
-          type: 'success'
-        });
-        this.fees = this.fees.filter(fee => fee.id !== range.id);
-        this.render();
-      })
-      .catch(window._alert);
   }
 
   deleteRange(range) {
