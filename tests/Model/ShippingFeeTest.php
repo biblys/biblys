@@ -145,6 +145,58 @@ class ShippingFeeTest extends TestCase
         $this->assertFalse($isArchived);
     }
 
+    /** setInfo */
+
+    /**
+     * @throws PropelException
+     */
+    public function testSetInfoKeepsAMissingCommentWhenGivenAnEmptyOne(): void
+    {
+        // given
+        $shippingFee = ModelFactory::createShippingOption(info: null);
+
+        // when
+        $shippingFee->setInfo("");
+
+        // then
+        $this->assertNull($shippingFee->getInfo());
+        $this->assertFalse($shippingFee->isModified());
+    }
+
+    /**
+     * @throws PropelException
+     */
+    public function testSetInfoKeepsAnEmptyCommentWhenGivenNull(): void
+    {
+        // given
+        $shippingFee = ModelFactory::createShippingOption(info: "temporary");
+        $shippingFee->setInfo("");
+        $shippingFee->save();
+
+        // when
+        $shippingFee->setInfo(null);
+
+        // then
+        $this->assertSame("", $shippingFee->getInfo());
+        $this->assertFalse($shippingFee->isModified());
+    }
+
+    /**
+     * @throws PropelException
+     */
+    public function testSetInfoChangesTheComment(): void
+    {
+        // given
+        $shippingFee = ModelFactory::createShippingOption(info: null);
+
+        // when
+        $shippingFee->setInfo("Sous 72 h");
+
+        // then
+        $this->assertSame("Sous 72 h", $shippingFee->getInfo());
+        $this->assertTrue($shippingFee->isModified());
+    }
+
     /**
      * delete
      */
