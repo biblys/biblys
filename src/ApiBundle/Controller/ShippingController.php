@@ -31,7 +31,11 @@ use Propel\Runtime\Exception\PropelException;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
+use Usecase\BusinessRuleException;
+use Usecase\DeleteShippingOptionUsecase;
+use Usecase\UpdateShippingOptionUsecase;
 
 class ShippingController extends Controller
 {
@@ -104,9 +108,15 @@ class ShippingController extends Controller
         $fee = self::_getFeeFromId($id);
         $data = self::_getDataFromRequest($request);
         $fee = self::_hydrateFee($fee, $data);
-        $fee->save();
 
-        return new JsonResponse($this->_feeToJson($fee));
+        $usecase = new UpdateShippingOptionUsecase();
+        try {
+            $currentFee = $usecase->execute($fee);
+        } catch (BusinessRuleException $exception) {
+            throw new BadRequestHttpException($exception->getMessage(), $exception);
+        }
+
+        return new JsonResponse($this->_feeToJson($currentFee));
     }
 
     /**
@@ -148,7 +158,9 @@ class ShippingController extends Controller
         $currentUser->authAdmin();
 
         $fee = self::_getFeeFromId($id);
-        $fee->delete();
+
+        $usecase = new DeleteShippingOptionUsecase();
+        $usecase->execute($fee);
 
         return new JsonResponse(null, 204);
     }

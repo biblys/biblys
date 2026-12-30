@@ -31,6 +31,7 @@ use Model\ShippingZoneQuery;
 use PHPUnit\Framework\TestCase;
 use Propel\Runtime\Exception\PropelException;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
@@ -259,6 +260,99 @@ class ShippingControllerTest extends TestCase
             $response->getStatusCode(),
             "it should respond with http 204"
         );
+    }
+
+    /**
+     * @throws PropelException
+     */
+    public function testUpdateActionReplacesOptionUsedByOrders(): void
+    {
+        // given
+        $controller = new ShippingController();
+        $shippingZone = ModelFactory::createShippingZone();
+        $shippingFee = ModelFactory::createShippingOption(shippingZone: $shippingZone);
+        ModelFactory::createOrder(shippingOption: $shippingFee);
+        $currentUser = Mockery::mock(CurrentUser::class);
+        $currentUser->shouldReceive("authAdmin")->once()->andReturn(true);
+        $content = '{"id":"","mode":"Lettre verte","type":"normal","zone_id":"'.$shippingZone->getId().'","max_weight":"1000","min_amount":"0","max_amount":"2000","max_articles":"10","fee":"200","info":""}';
+        $request = RequestFactory::createAuthRequestForAdminUser($content);
+
+        // when
+        $response = $controller->updateAction($request, $currentUser, $shippingFee->getId());
+
+        // then
+        $fee = json_decode($response->getContent(), true);
+        $shippingFee->reload();
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertNotEquals($shippingFee->getId(), $fee["id"]);
+        $this->assertEquals(200, $fee["fee"]);
+        $this->assertTrue($shippingFee->isArchived());
+    }
+
+    /**
+     * @throws PropelException
+     */
+    public function testUpdateActionWithoutChangeKeepsUsedOption(): void
+    {
+        // given
+        $controller = new ShippingController();
+        $shippingZone = ModelFactory::createShippingZone();
+        $shippingFee = ModelFactory::createShippingOption(info: null, shippingZone: $shippingZone);
+        ModelFactory::createOrder(shippingOption: $shippingFee);
+        $currentUser = Mockery::mock(CurrentUser::class);
+        $currentUser->shouldReceive("authAdmin")->once()->andReturn(true);
+        $content = '{"id":"","mode":"Lettre verte","type":"normal","zone_id":"'.$shippingZone->getId().'","max_weight":"1000","min_amount":"0","max_amount":"2000","max_articles":"10","fee":"100","info":""}';
+        $request = RequestFactory::createAuthRequestForAdminUser($content);
+
+        // when
+        $response = $controller->updateAction($request, $currentUser, $shippingFee->getId());
+
+        // then
+        $fee = json_decode($response->getContent(), true);
+        $this->assertEquals($shippingFee->getId(), $fee["id"]);
+    }
+
+    /**
+     * @throws PropelException
+     */
+    public function testUpdateActionRefusesArchivedOption(): void
+    {
+        // given
+        $controller = new ShippingController();
+        $shippingZone = ModelFactory::createShippingZone();
+        $shippingFee = ModelFactory::createShippingOption(isArchived: true, shippingZone: $shippingZone);
+        $currentUser = Mockery::mock(CurrentUser::class);
+        $currentUser->shouldReceive("authAdmin")->once()->andReturn(true);
+        $content = '{"id":"","mode":"Colissimo","type":"colissimo","zone_id":"'.$shippingZone->getId().'","max_weight":"21","min_amount":"71","max_amount":"76","max_articles":"90","fee":"57","info":""}';
+        $request = RequestFactory::createAuthRequestForAdminUser($content);
+
+        // then
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessage("Veuillez recharger la page.");
+
+        // when
+        $controller->updateAction($request, $currentUser, $shippingFee->getId());
+    }
+
+    /**
+     * @throws PropelException
+     */
+    public function testDeleteActionArchivesOptionUsedByOrders(): void
+    {
+        // given
+        $controller = new ShippingController();
+        $shippingFee = ModelFactory::createShippingOption();
+        ModelFactory::createOrder(shippingOption: $shippingFee);
+        $currentUser = Mockery::mock(CurrentUser::class);
+        $currentUser->shouldReceive("authAdmin")->once()->andReturn(true);
+
+        // when
+        $response = $controller->deleteAction($currentUser, $shippingFee->getId());
+
+        // then
+        $shippingFee->reload();
+        $this->assertEquals(204, $response->getStatusCode());
+        $this->assertTrue($shippingFee->isArchived());
     }
 
     /**
