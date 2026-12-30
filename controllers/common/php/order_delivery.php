@@ -121,9 +121,9 @@ return function (
     }
 
 
-    $shippingMode = $shipping ? $shipping->get("mode") : "";
-    $shippingFee = $shipping ? $shipping->get("fee") : 0;
-    $shippingType = $shipping?->get("type");
+    $shippingMode = $shipping ? $shipping->getMode() : "";
+    $shippingFee = $shipping ? $shipping->getFee() : 0;
+    $shippingType = $shipping?->getType();
 
     $pickupPointCode = null;
     $pickupPointForm = "";
@@ -160,7 +160,7 @@ return function (
     // Add shipping to order total amount
     $total = $totalPrice;
     if ($shipping) {
-        $total += $shipping->get('fee');
+        $total += $shipping->getFee();
     }
 
     $mailingList = null;
@@ -252,7 +252,7 @@ return function (
                 $order->setCountry($country);
 
                 if ($shipping) {
-                    $order->setShippingId($shipping->get("id"));
+                    $order->setShippingId($shipping->getId());
                     $order->setShippingMode($shippingType);
                     $order->setShippingCost($shippingFee);
                 }
@@ -268,7 +268,7 @@ return function (
                 }
 
                 if (isset($shipping)) {
-                    $order->setShippingId($shipping->get('id'));
+                    $order->setShippingId($shipping->getId());
                 }
 
                 $order->setCountryId($request->request->get("country_id"));
@@ -611,7 +611,7 @@ return function (
     if ($previousOrder) {
         $url = '/pages/order_delivery?reuse=1';
         if ($shipping) {
-            $url .= "&country_id=$countryId&shipping_id=" . $shipping->get("id");
+            $url .= "&country_id=$countryId&shipping_id=" . $shipping->getId();
         }
         if ($pickupPointCode) {
             $url .= "&pickup_point_code=$pickupPointCode";

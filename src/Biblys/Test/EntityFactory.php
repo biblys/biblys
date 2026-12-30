@@ -46,8 +46,6 @@ use Publisher;
 use PublisherManager;
 use Rayon;
 use RayonManager;
-use Shipping;
-use ShippingManager;
 use Site;
 use SiteManager;
 use Stock;
@@ -176,27 +174,6 @@ class EntityFactory
         }
 
         return $pm->create($attributes);
-    }
-
-    /**
-     * @throws Exception
-     */
-    public
-    static function createShipping(
-        string $type = "normal",
-        string $mode = "Lettre verte",
-        int    $fee = 100,
-    ): Shipping
-    {
-        $shipping = ModelFactory::createShippingOption(
-            type: $type,
-            mode: $mode,
-            fee: $fee,
-        );
-        $sm = new ShippingManager();
-        /** @var Shipping $entity */
-        $entity = $sm->getById($shipping->getId());
-        return $entity;
     }
 
     /**
