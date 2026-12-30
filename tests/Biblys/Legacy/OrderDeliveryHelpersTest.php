@@ -286,8 +286,8 @@ class OrderDeliveryHelpersTest extends TestCase
         ]);
         $copy = EntityFactory::createStock(["article_id" => $article->get("id")]);
         $cm->addStock($cart, $copy);
-        $shipping = EntityFactory::createShipping(mode: "Colissimo", fee: 560);
-        $order = EntityFactory::createOrder(shippingId: $shipping->get("id"));
+        $shipping = ModelFactory::createShippingOption(mode: "Colissimo", fee: 560);
+        $order = EntityFactory::createOrder(shippingId: $shipping->getId());
         $om->hydrateFromCart($order, $cart);
         $termsPage = ModelFactory::createPage();
 
@@ -411,8 +411,8 @@ class OrderDeliveryHelpersTest extends TestCase
         ]);
         $copy = EntityFactory::createStock(["article_id" => $article->get("id")]);
         $cm->addStock($cart, $copy);
-        $shipping = EntityFactory::createShipping(mode: "Colissimo", fee: 560);
-        $order = EntityFactory::createOrder(shippingId: $shipping->get("id"));
+        $shipping = ModelFactory::createShippingOption(mode: "Colissimo", fee: 560);
+        $order = EntityFactory::createOrder(shippingId: $shipping->getId());
         $om->hydrateFromCart($order, $cart);
         $termsPage = ModelFactory::createPage();
 
@@ -459,8 +459,8 @@ class OrderDeliveryHelpersTest extends TestCase
         ]);
         $copy = EntityFactory::createStock(["article_id" => $article->get("id")]);
         $cm->addStock($cart, $copy);
-        $shipping = EntityFactory::createShipping(mode: "Colissimo", fee: 560);
-        $order = EntityFactory::createOrder(shippingId: $shipping->get("id"));
+        $shipping = ModelFactory::createShippingOption(mode: "Colissimo", fee: 560);
+        $order = EntityFactory::createOrder(shippingId: $shipping->getId());
         $om->hydrateFromCart($order, $cart);
         $termsPage = ModelFactory::createPage();
 
@@ -509,8 +509,8 @@ class OrderDeliveryHelpersTest extends TestCase
         ]);
         $copy = EntityFactory::createStock(["article_id" => $article->get("id")]);
         $cm->addStock($cart, $copy);
-        $shipping = EntityFactory::createShipping(type: "mondial-relay", mode: "Mondial Relay", fee: 999);
-        $order = EntityFactory::createOrder(firstName: "Rondial", lastName: "Melay", shippingId: $shipping->get("id"), mondialRelayPickupPointCode: "001234");
+        $shipping = ModelFactory::createShippingOption(type: "mondial-relay", mode: "Mondial Relay", fee: 999);
+        $order = EntityFactory::createOrder(firstName: "Rondial", lastName: "Melay", shippingId: $shipping->getId(), mondialRelayPickupPointCode: "001234");
         $om->hydrateFromCart($order, $cart);
         $termsPage = ModelFactory::createPage();
 
@@ -635,7 +635,7 @@ class OrderDeliveryHelpersTest extends TestCase
         $cm->addStock($cart, $copy);
         $order = EntityFactory::createOrder();
         $om->hydrateFromCart($order, $cart);
-        $shipping = EntityFactory::createShipping();
+        $shipping = ModelFactory::createShippingOption();
         $termsPage = ModelFactory::createPage();
 
         $mailer = Mockery::mock(Mailer::class);
@@ -692,8 +692,8 @@ class OrderDeliveryHelpersTest extends TestCase
         ]);
         $copy = EntityFactory::createStock(["article_id" => $article->get("id")]);
         $cm->addStock($cart, $copy);
-        $shipping = EntityFactory::createShipping(mode: "Colissimo", fee: 560);
-        $order = EntityFactory::createOrder(shippingId: $shipping->get("id"));
+        $shipping = ModelFactory::createShippingOption(mode: "Colissimo", fee: 560);
+        $order = EntityFactory::createOrder(shippingId: $shipping->getId());
         $om->hydrateFromCart($order, $cart);
         $termsPage = ModelFactory::createPage();
 
@@ -858,7 +858,7 @@ class OrderDeliveryHelpersTest extends TestCase
         $currentSite = Mockery::mock(CurrentSite::class);
         $currentSite->shouldReceive("getSite")->andReturn($site);
         $currentSite->shouldReceive("getOption")->andReturn(null);
-        $shipping = EntityFactory::createShipping(type: "mondial-relay", mode: "Mondial Relay", fee: 999);
+        $shipping = ModelFactory::createShippingOption(type: "mondial-relay", mode: "Mondial Relay", fee: 999);
         $order = ModelFactory::createOrder(
             firstName: "<b>Silas</b>",
             mondialRelayPickupPointCode: "<b>1</b>",

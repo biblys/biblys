@@ -39,13 +39,12 @@ use Model\Order;
 use Model\OrderQuery;
 use Model\Page;
 use Model\ShippingOption;
+use Model\ShippingOptionQuery;
 use Model\SpecialOfferQuery;
 use Model\Stock;
 use Model\StockQuery;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Exception\PropelException;
-use Shipping;
-use ShippingManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -205,16 +204,14 @@ class OrderDeliveryHelpers
     /**
      * @throws PropelException
      */
-    public static function calculateShippingFees(Cart $cart, ?int $shippingIdFromRequest): ?Shipping
+    public static function calculateShippingFees(Cart $cart, ?int $shippingIdFromRequest): ?ShippingOption
     {
         if (CartHelpers::cartNeedsShipping($cart)) {
             if (!is_int($shippingIdFromRequest)) {
                 throw new BadRequestHttpException("shipping_id parameter is required when cart needs shipping");
             }
-            $shm = new ShippingManager();
-            /** @var Shipping $shipping */
-            $shipping = $shm->getById($shippingIdFromRequest);
-            if (!$shipping || $shipping->get("shipping_archived_at")) {
+            $shipping = ShippingOptionQuery::create()->findPk($shippingIdFromRequest);
+            if (!$shipping || $shipping->isArchived()) {
                 throw new BadRequestHttpException("Frais de port incorrect.");
             }
 
@@ -232,7 +229,7 @@ class OrderDeliveryHelpers
      */
     public static function sendOrderConfirmationMail(
         Order       $order,
-        ?Shipping   $shipping,
+        ?ShippingOption $shipping,
         Mailer      $mailer,
         CurrentSite $currentSite,
         bool        $isUpdatingAnExistingOrder,
@@ -287,7 +284,7 @@ class OrderDeliveryHelpers
 
         $shippingLine = 'Frais de port offerts<br>';
         if (!empty($shipping)) {
-            $shippingLine = "Frais de port : " . currency($shipping->get("fee") / 100) . " (" . $shipping->get("mode") . ")<br>";
+            $shippingLine = "Frais de port : " . currency($shipping->getFee() / 100) . " (" . $shipping->getMode() . ")<br>";
         }
 
         $orderContainsDownloadable = false;
@@ -315,7 +312,7 @@ class OrderDeliveryHelpers
         $lastName = htmlspecialchars((string) $order->getLastname());
 
         $mailAddressType = '<p><strong>Adresse d’expédition :</strong></p>';
-        if ($shipping && $shipping->get("type") === ShippingOption::PICKUP_TYPE) {
+        if ($shipping && $shipping->getType() === ShippingOption::PICKUP_TYPE) {
             $mailAddressType = '<p>Vous avez choisi le retrait en magasin. Vous serez averti par courriel lorsque votre commande sera disponible.</p><p><strong>Adresse de facturation :</strong></p>';
         }
 
@@ -334,7 +331,7 @@ class OrderDeliveryHelpers
                     </p>';
 
         $orderUrl = 'https://' . $_SERVER['HTTP_HOST'] . '/order/' . $order->getSlug();
-        if ($shipping && $shipping->get("type") === "mondial-relay") {
+        if ($shipping && $shipping->getType() === "mondial-relay") {
             $pickupPointCode = htmlspecialchars((string) $order->getMondialRelayPickupPointCode());
             $shippingAddress = '<p>
                         ' . $firstName . ' ' . $lastName . '<br />
