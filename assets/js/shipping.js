@@ -62,8 +62,9 @@ export default class Shipping {
   }
 
   send(form) {
-    const url = form.id.value ? `/api/admin/shipping/${form.id.value}` : '/api/admin/shipping';
-    const method = form.id.value ? 'PUT' : 'POST';
+    const id = form.elements.id.value;
+    const url = id ? `/api/admin/shipping/${id}` : '/api/admin/shipping';
+    const method = id ? 'PUT' : 'POST';
 
     return fetch(url, {
       method,
@@ -393,7 +394,7 @@ export default class Shipping {
         rangeEditRow.remove();
 
         // Update fee in table
-        const updatedRangeIndex = this.fees.findIndex(range => fee.id === range.id);
+        const updatedRangeIndex = this.fees.findIndex(({ id }) => id === range.id);
         this.fees[updatedRangeIndex] = fee;
         this.render();
 
