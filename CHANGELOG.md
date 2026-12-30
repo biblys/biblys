@@ -14,6 +14,8 @@
 
 - Les pages affichant de longues listes de liens se chargent beaucoup plus
   rapidement.
+- Une option d'expédition retirée ne peut plus être choisie depuis une page
+  restée ouverte.
 
 ## 3.19.3 (27 décembre 2026)
 
