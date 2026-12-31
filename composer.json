@@ -121,7 +121,7 @@
   "config": {
     "process-timeout": 0,
     "platform": {
-      "php": "8.2.36"
+      "php": "8.2.37"
     },
     "allow-plugins": {
       "kylekatarnls/update-helper": true,
