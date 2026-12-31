@@ -610,7 +610,7 @@ class PublisherController extends Controller
         FormInterface    $form,
         Request          $request,
         ImagesService    $imagesService,
-        Publisher $publisher = null,
+        ?Publisher $publisher = null,
     ): Publisher
     {
         $form->handleRequest($request);

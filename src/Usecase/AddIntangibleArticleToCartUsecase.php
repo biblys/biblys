@@ -36,7 +36,7 @@ class AddIntangibleArticleToCartUsecase
      * @throws PropelException
      * @throws BusinessRuleException
      */
-    public function execute(Article $article, Cart $cart, CrowfundingReward $reward = null): void
+    public function execute(Article $article, Cart $cart, ?CrowfundingReward $reward = null): void
     {
         if ($article->getType()->isPhysical()) {
             throw new BusinessRuleException(

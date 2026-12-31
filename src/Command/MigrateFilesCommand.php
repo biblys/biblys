@@ -39,7 +39,7 @@ class MigrateFilesCommand extends Command
 
     public function __construct(
         private readonly Filesystem    $filesystem,
-        string                         $name = null,
+        ?string                        $name = null,
     )
     {
         parent::__construct($name);

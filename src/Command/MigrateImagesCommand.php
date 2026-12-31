@@ -42,7 +42,7 @@ class MigrateImagesCommand extends Command
         private readonly Config        $config,
         private readonly CurrentSite   $currentSite,
         private readonly ImagesService $imagesService,
-        string                         $name = null,
+        ?string                        $name = null,
     )
     {
         parent::__construct($name);

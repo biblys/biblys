@@ -33,7 +33,7 @@ class  UsersCreateAdminCommand extends Command
 
     public function __construct(
         private readonly CurrentSite $currentSite,
-        string                       $name = null,
+        ?string                      $name = null,
     )
     {
         parent::__construct($name);

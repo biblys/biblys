@@ -35,7 +35,7 @@ class ExportImagesCommand extends Command
 
     public function __construct(
         private readonly ImagesService $imagesService,
-        string                         $name = null,
+        ?string                        $name = null,
     )
     {
         parent::__construct($name);

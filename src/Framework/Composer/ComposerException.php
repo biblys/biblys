@@ -29,7 +29,7 @@ class ComposerException extends Exception
      */
     private $output;
 
-    public function __construct($message, $output, $code = 0, Throwable $previous = null)
+    public function __construct($message, $output, $code = 0, ?Throwable $previous = null)
     {
         $this->output = $output;
         parent::__construct($message, $code, $previous);

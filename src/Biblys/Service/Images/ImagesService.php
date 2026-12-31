@@ -67,12 +67,12 @@ class ImagesService
         string    $imagePath,
         string    $type,
         string    $directory,
-        Article   $article = null,
-        Stock     $stockItem = null,
-        Post      $post = null,
-        Publisher $publisher = null,
-        People    $contributor = null,
-        Event     $event = null,
+        ?Article  $article = null,
+        ?Stock    $stockItem = null,
+        ?Post     $post = null,
+        ?Publisher $publisher = null,
+        ?People   $contributor = null,
+        ?Event    $event = null,
     ): void
     {
         $model = $article ?? $stockItem ?? $post ?? $publisher ?? $contributor ?? $event;
@@ -165,8 +165,8 @@ class ImagesService
      */
     public function getImageUrlFor(
         Article|Stock|Post|Publisher|People|Event $model,
-        int                                 $width = null,
-        int                                 $height = null
+        ?int                                $width = null,
+        ?int                                $height = null
     ):
     ?string
     {
@@ -215,7 +215,7 @@ class ImagesService
      * @deprecated ImagesService->getCoverUrlForArticle is deprecated. Use method getImageUrlFor instead.
      * @noinspection PhpUnused
      */
-    public function getCoverUrlForArticle(Article $article, int $width = null, int $height = null): void
+    public function getCoverUrlForArticle(Article $article, ?int $width = null, ?int $height = null): void
     {
         trigger_deprecation(
             "biblys/biblys",

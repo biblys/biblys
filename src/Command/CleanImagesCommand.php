@@ -47,7 +47,7 @@ class  CleanImagesCommand extends Command
     public function __construct(
         private readonly CurrentSite   $currentSite,
         private readonly ImagesService $imagesService,
-        string                         $name = null,
+        ?string                        $name = null,
     )
     {
         parent::__construct($name);
