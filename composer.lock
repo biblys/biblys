@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bd5a5c07d845a9433320c40234b1bbe7",
+    "content-hash": "cae1b3ae29869c8627d25d5b663c97d1",
     "packages": [
         {
             "name": "apimatic/core",
@@ -442,16 +442,16 @@
         },
         {
             "name": "dansmaculotte/mondialrelay-php",
-            "version": "dev-fix/pickup-point-search-crashes",
+            "version": "1.4.4",
             "source": {
                 "type": "git",
-                "url": "git@github.com:clemlatz/mondialrelay-php.git",
-                "reference": "53c525779e9e55577d368e8d12a6626e196db596"
+                "url": "https://github.com/dansmaculotte/mondialrelay-php.git",
+                "reference": "b11c3c36323a45899bfa618785c60520c581562c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/clemlatz/mondialrelay-php/zipball/53c525779e9e55577d368e8d12a6626e196db596",
-                "reference": "53c525779e9e55577d368e8d12a6626e196db596",
+                "url": "https://api.github.com/repos/dansmaculotte/mondialrelay-php/zipball/b11c3c36323a45899bfa618785c60520c581562c",
+                "reference": "b11c3c36323a45899bfa618785c60520c581562c",
                 "shasum": ""
             },
             "require": {
@@ -469,19 +469,7 @@
                     "DansMaCulotte\\MondialRelay\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "DansMaCulotte\\MondialRelay\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "test": [
-                    "@php vendor/bin/phpunit"
-                ],
-                "format": [
-                    "@php vendor/bin/php-cs-fixer fix --config .php_cs.php"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -505,7 +493,12 @@
                 "mondialrelay",
                 "mondialrelay-webservices"
             ],
-            "time": "2026-12-11T09:38:54+00:00"
+            "support": {
+                "issues": "https://github.com/dansmaculotte/mondialrelay-php/issues",
+                "source": "https://github.com/dansmaculotte/mondialrelay-php/tree/1.4.4"
+            },
+            "time": "2026-12-11T22:57:11+00:00",
+            "published-time": "2026-12-11T23:05:08+00:00"
         },
         {
             "name": "doctrine/lexer",
@@ -11687,17 +11680,9 @@
             "time": "2025-11-17T20:03:58+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "dansmaculotte/mondialrelay-php",
-            "version": "dev-fix/pickup-point-search-crashes",
-            "alias": "1.4.4",
-            "alias_normalized": "1.4.4.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "dansmaculotte/mondialrelay-php": 20,
         "roave/security-advisories": 20
     },
     "prefer-stable": false,
