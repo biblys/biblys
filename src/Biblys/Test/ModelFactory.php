@@ -81,7 +81,7 @@ class ModelFactory
         string          $title = "Article",
         array           $authors = [],
         string          $ean = "9781234567890",
-        int             $item = null,
+        ?int            $item = null,
         string          $url = "author/article",
         int             $price = 999,
         int             $typeId = ArticleType::BOOK,
@@ -185,7 +185,7 @@ class ModelFactory
      */
     public static function createCollection(
         ?Publisher $publisher = null,
-        string     $name = null,
+        ?string    $name = null,
         ?int       $noosfereId = null,
     ): BookCollection
     {
@@ -220,7 +220,7 @@ class ModelFactory
     public static function createCountry(
         string       $name = "France",
         string       $code = "FR",
-        ShippingZone $shippingZone = null,
+        ?ShippingZone $shippingZone = null,
     ): Country
     {
         $country = new Country();
@@ -317,8 +317,8 @@ class ModelFactory
         string          $phone = "0601020304",
         string          $email = "silas.coade@paronymie.fr",
         ?string         $mondialRelayPickupPointCode = null,
-        DateTime        $paymentDate = null,
-        DateTime        $cancelDate = null,
+        ?DateTime       $paymentDate = null,
+        ?DateTime       $cancelDate = null,
     ): Order
     {
         $customer = $customer ?? ModelFactory::createCustomer(user: $user);
@@ -376,7 +376,7 @@ class ModelFactory
         int       $amount = 10000,
         string    $mode = "stripe",
         string    $providerId = "stripe-1234",
-        string    $url = null,
+        ?string   $url = null,
         ?DateTime $executedAt = new DateTime(),
         ?DateTime $refundedAt = null,
     ): Payment
@@ -427,7 +427,7 @@ class ModelFactory
         string $lastName = "Raton",
         string $gender = "N",
         string $url = "lili-raton",
-        string $noosfereId = null,
+        ?string $noosfereId = null,
     ): People
     {
         $contributor = new People();
@@ -558,7 +558,7 @@ class ModelFactory
     public static function createPublisher(
         string $name = "Les Éditions Paronymie",
         string $url = "les-editions-paronymie.com",
-        string $noosfereId = null,
+        ?string $noosfereId = null,
     ): Publisher
     {
         $publisher = new Publisher();

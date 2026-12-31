@@ -31,7 +31,7 @@ class RequestFactory
      */
     public static function createAuthRequest(
         string $content = "",
-        User   $user = null,
+        ?User  $user = null,
         string $authMethod = "cookie"
     ): Request
     {
@@ -66,7 +66,7 @@ class RequestFactory
     /**
      * @throws PropelException
      */
-    public static function createAuthRequestForPublisherUser(Publisher $publisher = null, string $content = ""): Request
+    public static function createAuthRequestForPublisherUser(?Publisher $publisher = null, string $content = ""): Request
     {
         if ($publisher === null) {
             $publisher = ModelFactory::createPublisher();

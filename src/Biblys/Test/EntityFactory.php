@@ -128,7 +128,7 @@ class EntityFactory
         int       $shippingId = 0,
         ?string   $mondialRelayPickupPointCode = null,
         ?DateTime $paymentDate = null,
-        string    $paymentMethod = null,
+        ?string   $paymentMethod = null,
     ): Order
     {
         $om = new OrderManager();
