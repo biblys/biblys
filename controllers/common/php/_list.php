@@ -495,7 +495,7 @@ if (!isset($_ITEM_NAME)) {
         'best_price0' => null, 'best_price1' => null, 'random0' => null);
 
     $sel[$listOrderBy.$listSortOrder] = ' data-selected="true"';
-    $sel[$sel_etat] = ' data-selected="true"';
+    $sel[$sel_etat ?? ''] = ' data-selected="true"';
 
     $filterLabels = [
         'all' => 'tous les livres',
@@ -503,10 +503,10 @@ if (!isset($_ITEM_NAME)) {
         'occasion' => 'livres d\'occasion',
         'indisp' => 'pas en stock',
     ];
-    $filterLabel = $filterLabels[$sel_etat] ?? $filterLabels['all'];
+    $filterLabel = $filterLabels[$sel_etat ?? ''] ?? $filterLabels['all'];
 
     $filterColors = ['all' => 'black', 'neuf' => 'green', 'occasion' => 'orange', 'indisp' => 'red'];
-    $filterColor = $filterColors[$sel_etat] ?? $filterColors['all'];
+    $filterColor = $filterColors[$sel_etat ?? ''] ?? $filterColors['all'];
 
     $sortLabels = [
         'article_title_alphabetic0' => 'titre',
