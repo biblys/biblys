@@ -55,7 +55,7 @@ class ArticleController extends Controller
         $response->headers->set("Content-Type", "text/csv; charset=utf-8");
         $response->headers->set("Content-Disposition", "attachment; filename=$fileName");
 
-        $csv = Writer::createFromString();
+        $csv = Writer::fromString();
         $csv->insertOne(["EAN", "Titre", "Auteur·trice·s", "Collection", "Éditeur", "Prix", "Stock"]);
 
         $articles = ArticleQuery::create()->filterForCurrentSite($currentSiteService)->find();
@@ -71,7 +71,7 @@ class ArticleController extends Controller
             ]);
         }
 
-        $response->setContent($csv);
+        $response->setContent($csv->toString());
         return $response;
     }
 

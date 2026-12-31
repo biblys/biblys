@@ -84,7 +84,7 @@ class StatsController extends Controller
             $salesByArticles[$articleId]["quantity"]++;
         }
 
-        $csv = Writer::createFromString();
+        $csv = Writer::fromString();
         $csv->setDelimiter(';');
 
         foreach ($salesByArticles as $saleByArticle) {

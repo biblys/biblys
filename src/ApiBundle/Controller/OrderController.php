@@ -76,7 +76,7 @@ class OrderController extends Controller
                 ->endUse();
         }
 
-        $csv = Writer::createFromString();
+        $csv = Writer::fromString();
         $csv->setDelimiter(';');
 
         $collectPointId = $config->get("mondial_relay.id_relais_collecte");
@@ -167,7 +167,7 @@ class OrderController extends Controller
             ->filterByType("colissimo")
             ->endUse();
 
-        $csv = Writer::createFromString();
+        $csv = Writer::fromString();
         $csv->setDelimiter(';');
 
         $shippingPackagingWeight = $currentSite->getOption("shipping_packaging_weight");

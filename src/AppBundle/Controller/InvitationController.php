@@ -124,7 +124,7 @@ class InvitationController extends Controller
         $allowsPreDownload = $request->request->getBoolean("allows_pre_download");
 
         if ($shouldWriteCSV) {
-            $csv = Writer::createFromString();
+            $csv = Writer::fromString();
             $csv->insertOne(["email", "code"]);
         }
 
@@ -163,7 +163,7 @@ class InvitationController extends Controller
             $response = new Response();
             $response->headers->set("Content-Type", "text/csv; charset=utf-8");
             $response->headers->set("Content-Disposition", "attachment; filename=invitations.csv");
-            $response->setContent($csv);
+            $response->setContent($csv->toString());
             return $response;
         }
 
