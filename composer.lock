@@ -2650,16 +2650,16 @@
         },
         {
             "name": "mailjet/mailjet-apiv3-php",
-            "version": "v1.6.8",
+            "version": "v1.6.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mailjet/mailjet-apiv3-php.git",
-                "reference": "7d515f7a2a8bdb93c29d202c2ae471acdbc61b83"
+                "reference": "13f357fb5a0746fe3acdda71c4e0351ea5a95cdd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mailjet/mailjet-apiv3-php/zipball/7d515f7a2a8bdb93c29d202c2ae471acdbc61b83",
-                "reference": "7d515f7a2a8bdb93c29d202c2ae471acdbc61b83",
+                "url": "https://api.github.com/repos/mailjet/mailjet-apiv3-php/zipball/13f357fb5a0746fe3acdda71c4e0351ea5a95cdd",
+                "reference": "13f357fb5a0746fe3acdda71c4e0351ea5a95cdd",
                 "shasum": ""
             },
             "require": {
@@ -2678,7 +2678,7 @@
                 "php-coveralls/php-coveralls": "^2.0",
                 "phpcompatibility/php-compatibility": "*",
                 "phpstan/phpstan": "^2.0",
-                "phpunit/phpunit": "^11.4.0",
+                "phpunit/phpunit": "^13.4.8",
                 "squizlabs/php_codesniffer": "*"
             },
             "suggest": {
@@ -2713,9 +2713,10 @@
             ],
             "support": {
                 "issues": "https://github.com/mailjet/mailjet-apiv3-php/issues",
-                "source": "https://github.com/mailjet/mailjet-apiv3-php/tree/v1.6.8"
+                "source": "https://github.com/mailjet/mailjet-apiv3-php/tree/v1.6.9"
             },
-            "time": "2026-02-25T21:58:12+00:00"
+            "time": "2026-12-31T09:10:11+00:00",
+            "published-time": "2026-12-31T09:10:39+00:00"
         },
         {
             "name": "matthiasmullie/scrapbook",
