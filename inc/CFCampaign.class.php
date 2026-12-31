@@ -55,7 +55,7 @@
         /**
          * Returns the number of days left until campaign ends
          */
-        public function getTimeLeft(DateTime $today = null)
+        public function getTimeLeft(?DateTime $today = null)
         {
             if ($today == null) {
                 $today = new DateTime();

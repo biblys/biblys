@@ -238,7 +238,7 @@ class CartManager extends EntityManager
     public function addStock(
         Cart      $cart,
         Stock|int $stock,
-        CFReward  $reward = null
+        ?CFReward $reward = null
     ): bool
     {
         $globalSite = LegacyCodeHelper::getGlobalSite(ignoreDeprecation: true);
@@ -315,7 +315,7 @@ class CartManager extends EntityManager
      * @throws PropelException
      * @throws Exception
      */
-    public function addArticle(Cart $cart, Article|int $article, CFReward $reward = null): bool
+    public function addArticle(Cart $cart, Article|int $article, ?CFReward $reward = null): bool
     {
 
         $sm = new StockManager();

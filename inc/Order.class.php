@@ -538,7 +538,7 @@ class OrderManager extends EntityManager
      * @param Order    $order
      * @param Customer $customer
      */
-    public function setCustomer(Order $order, Customer $customer = null)
+    public function setCustomer(Order $order, ?Customer $customer = null)
     {
         $sm = new StockManager();
 
