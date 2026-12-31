@@ -45,6 +45,32 @@ class StatsControllerTest extends TestCase
      * @throws PropelException
      * @throws \Exception
      */
+    public function testSalesByArticleActionIncludesLastDayOfYear(): void
+    {
+        // given
+        $article = ModelFactory::createArticle(title: "Sold on New Year's Eve");
+        ModelFactory::createStockItem(article: $article, sellingPrice: 1234, sellingDate: new DateTime("2023-12-31 18:30:00"));
+        $controller = new StatsController();
+
+        $currentUser = Mockery::mock(CurrentUser::class);
+        $currentUser->shouldReceive("authAdmin")->andReturn();
+        $queryParams = Mockery::mock(QueryParamsService::class);
+        $queryParams->shouldReceive("parse")->andReturn();
+        $queryParams->shouldReceive("getInteger")->with("year")->andReturn(2023);
+
+        // when
+        $response = $controller->salesByArticleAction($currentUser, $queryParams);
+
+        // then
+        $this->assertStringContainsString("Sold on New Year", $response->getContent());
+    }
+
+    /**
+     * @throws Exception
+     * @throws InvalidArgument
+     * @throws PropelException
+     * @throws \Exception
+     */
     public function testSalesByArticleAction(): void
     {
         // given

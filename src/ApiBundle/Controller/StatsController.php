@@ -56,7 +56,7 @@ class StatsController extends Controller
 
         $sales = StockQuery::create()
             ->filterBySellingDate("$year-01-01", Criteria::GREATER_EQUAL)
-            ->filterBySellingDate("$year-12-31", Criteria::LESS_EQUAL)
+            ->filterBySellingDate("$year-12-31 23:59:59", Criteria::LESS_EQUAL)
             ->orderBySellingDate("desc")
             ->find();
 

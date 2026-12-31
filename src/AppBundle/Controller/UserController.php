@@ -291,34 +291,46 @@ class UserController extends Controller
 
     /**
      * @throws InvalidConfigurationException
+     * @throws LoaderError
      * @throws PropelException
+     * @throws RuntimeError
+     * @throws SyntaxError
      */
     public function signupWithTokenAction(
         QueryParamsService $queryParams,
         TokenService       $tokenService,
-        CurrentSite        $currentSite,
-        UrlGenerator       $urlGenerator,
-        CurrentSession     $session,
-    ): RedirectResponse
+        TemplateService    $templateService,
+    ): Response
     {
         $queryParams->parse(["token" => ["type" => "string"]]);
         $rawToken = $queryParams->get("token");
+        $signupToken = self::_decodeSignupToken($tokenService, $rawToken);
 
-        try {
-            $signupToken = $tokenService->decodeLoginToken($rawToken);
-            if ($signupToken["action"] !== "signup-by-email") {
-                throw new InvalidTokenException("Invalid token action");
-            }
+        $response = $templateService->renderResponse(
+            "AppBundle:User:confirm-signup.html.twig",
+            ["email" => $signupToken["email"], "token" => $rawToken],
+            isPrivate: true,
+        );
+        $response->headers->set("X-Robots-Tag", "noindex, nofollow");
 
-        } catch (InvalidTokenException) {
-            throw new BadRequestHttpException("Ce lien d'inscription est invalide.");
-        }
+        return $response;
+    }
 
-        $existingUser = UserQuery::create()
-            ->findOneByEmail($signupToken["email"]);
-        if ($existingUser) {
-            throw new BadRequestHttpException("Ce lien d'inscription est invalide.");
-        }
+    /**
+     * @throws InvalidConfigurationException
+     * @throws PropelException
+     */
+    public function confirmSignupAction(
+        BodyParamsService $bodyParams,
+        TokenService      $tokenService,
+        CurrentSite       $currentSite,
+        UrlGenerator      $urlGenerator,
+        CurrentSession    $session,
+    ): RedirectResponse
+    {
+        $bodyParams->parse(["token" => ["type" => "string"]]);
+        $rawToken = $bodyParams->get("token");
+        $signupToken = self::_decodeSignupToken($tokenService, $rawToken);
 
         $user = new User();
         $user->setEmail($signupToken["email"]);
@@ -391,6 +403,30 @@ class UserController extends Controller
         } catch (InvalidTokenException) {
             throw new BadRequestHttpException("Ce lien de connexion est invalide.");
         }
+    }
+
+    /**
+     * @throws InvalidConfigurationException
+     * @throws PropelException
+     */
+    private static function _decodeSignupToken(TokenService $tokenService, string $rawToken): array
+    {
+        try {
+            $signupToken = $tokenService->decodeLoginToken($rawToken);
+            if ($signupToken["action"] !== "signup-by-email") {
+                throw new InvalidTokenException("Invalid token action");
+            }
+        } catch (InvalidTokenException) {
+            throw new BadRequestHttpException("Ce lien d'inscription est invalide.");
+        }
+
+        $existingUser = UserQuery::create()
+            ->findOneByEmail($signupToken["email"]);
+        if ($existingUser) {
+            throw new BadRequestHttpException("Ce lien d'inscription est invalide.");
+        }
+
+        return $signupToken;
     }
 
     /**

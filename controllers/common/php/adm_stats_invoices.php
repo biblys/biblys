@@ -67,7 +67,7 @@ return function(Request $request): Response
     foreach ($invoices as $invoice) {
         $tbody .= '
 			<tr>
-				<td><a href="/pages/adm_stocks?stock_invoice=' . $invoice["invoice"] . '">' . $invoice["invoice"] . '</a></td>
+				<td><a href="/pages/adm_stocks?stock_invoice=' . urlencode($invoice["invoice"]) . '">' . $invoice["invoice"] . '</a></td>
 				<td class="right">' . $invoice["total"] . '</td>
 				<td class="right">' . $invoice["sales"] . '</td>
 				<td class="right">' . price($invoice["sales_value"], "EUR") . '</td>

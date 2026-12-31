@@ -19,6 +19,7 @@
 use Biblys\Data\ArticleType;
 use Biblys\Service\CurrentSite;
 use Biblys\Service\Images\ImagesService;
+use Biblys\Service\QueryParamsService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,9 +27,10 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  */
 return function (
-    Request       $request,
-    CurrentSite   $currentSite,
-    ImagesService $imagesService
+    Request            $request,
+    CurrentSite        $currentSite,
+    ImagesService      $imagesService,
+    QueryParamsService $queryParams
 ): Response|RedirectResponse {
     $lm = new ListeManager();
     $sm = new StockManager();
@@ -37,30 +39,33 @@ return function (
 
     $content = '<h1><span class="fa fa-cubes"></span> Stock</h1>';
 
-    if (empty($_GET['stock_created'])) {
-        $_GET['stock_created'] = null;
-    }
-    if (empty($_GET['stock_invoice'])) {
-        $_GET['stock_invoice'] = null;
-    }
-    if (empty($_GET['stock_stockage'])) {
-        $_GET['stock_stockage'] = null;
-    }
-    if (empty($_GET['availability'])) {
-        $_GET['availability'] = null;
-    }
-    if (empty($_GET['collection_id'])) {
-        $_GET['collection_id'] = null;
-    }
-    if (empty($_GET['article_id'])) {
-        $_GET['article_id'] = null;
-    }
-    if (empty($_GET['collection_id'])) {
-        $_GET['collection_id'] = null;
-    }
-    if (empty($_GET['publisher_id'])) {
-        $_GET['publisher_id'] = null;
-    }
+    $queryParams->parse([
+        "stock_created" => ["type" => "date", "default" => null],
+        "availability" => ["type" => "string", "default" => null],
+        "stock_invoice" => ["type" => "string", "default" => null],
+        "stock_without_invoice" => ["type" => "boolean", "default" => null],
+        "stock_stockage" => ["type" => "string", "default" => null],
+        "publisher_id" => ["type" => "numeric", "default" => null],
+        "collection_id" => ["type" => "numeric", "default" => null],
+        "article_id" => ["type" => "numeric", "default" => null],
+        "type_id" => ["type" => "numeric", "default" => null],
+        "stock_condition" => ["type" => "string", "default" => null],
+        "stock_limit" => ["type" => "numeric", "default" => null],
+        "promo" => ["type" => "boolean", "default" => null],
+        "depot" => ["type" => "boolean", "default" => null],
+        "weightless" => ["type" => "boolean", "default" => null],
+    ]);
+
+    $stockCreated = $queryParams->get("stock_created");
+    $availability = $queryParams->get("availability");
+    $stockInvoice = $queryParams->get("stock_invoice");
+    $stockStockage = $queryParams->get("stock_stockage");
+    $publisherId = $queryParams->getInteger("publisher_id");
+    $collectionId = $queryParams->getInteger("collection_id");
+    $articleId = $queryParams->getInteger("article_id");
+    $typeId = $queryParams->getInteger("type_id");
+    $stockCondition = $queryParams->get("stock_condition");
+    $stockLimit = $queryParams->getInteger("stock_limit");
     $dates = null;
 
     $stockDates = EntityManager::prepareAndExecute("
@@ -72,7 +77,7 @@ return function (
         ORDER BY `date` DESC
     ");
     foreach ($stockDates as $stockDate) {
-        if ($_GET['stock_created'] == $stockDate['date']) {
+        if ($stockCreated == $stockDate['date']) {
             $stockDate['selected'] = 'selected="selected"';
         } else {
             $stockDate['selected'] = null;
@@ -89,14 +94,14 @@ return function (
     $a['retours'] = null;
     $a['panier'] = null;
     $a['perdus'] = null;
-    $a[$_GET['availability']] = ' selected';
-    if (isset($_GET['stock_condition'])) {
-        $a[$_GET['stock_condition']] = ' selected';
+    $a[$availability ?? ''] = ' selected';
+    if ($stockCondition !== null) {
+        $a[$stockCondition] = ' selected';
     }
 
     $types = ArticleType::getAll();
-    $types_options = array_map(function ($type) use($request) {
-        return '<option value="' . $type->getId() . '"' . ($type->getId() == $request->query->get('type_id', 0) ? ' selected' : null) . '>' . $type->getName() . '</option>';
+    $types_options = array_map(function ($type) use($typeId) {
+        return '<option value="' . $type->getId() . '"' . ($type->getId() == $typeId ? ' selected' : null) . '>' . $type->getName() . '</option>';
     }, $types);
 
     $content .= '
@@ -123,28 +128,28 @@ return function (
 
         <p>
             <label for="stock_invoice">Facture :</label>
-            <input type="text" name="stock_invoice" id="stock_invoice" value="' . $_GET['stock_invoice'] . '" />
+            <input type="text" name="stock_invoice" id="stock_invoice" value="' . htmlspecialchars($stockInvoice ?? '') . '" />
             <input type="checkbox" name="stock_without_invoice" value="1" /> Sans
         </p>
 
         <p>
             <label for="stock_stockage">Emplacement :</label>
-            <input type="text" name="stock_stockage" id="stock_stockage" value="' . ($_GET['stock_stockage'] ?? null) . '" />
+            <input type="text" name="stock_stockage" id="stock_stockage" value="' . htmlspecialchars($stockStockage ?? '') . '" />
         </p>
 
         <p>
             <label for="publisher_id">Éditeur n&deg; :</label>
-            <input type="number" class="short" name="publisher_id" id="publisher_id" value="' . ($_GET['publisher_id'] ?? null) . '" />
+            <input type="number" class="short" name="publisher_id" id="publisher_id" value="' . $publisherId . '" />
         </p>
 
         <p>
             <label for="collection_id">Collection n&deg; :</label>
-            <input type="number" class="short" name="collection_id" id="collection_id" value="' . $_GET['collection_id'] . '" />
+            <input type="number" class="short" name="collection_id" id="collection_id" value="' . $collectionId . '" />
         </p>
 
         <p>
             <label for="article_id">Article n&deg; :</label>
-            <input type="number" class="short" name="article_id" id="article_id" value="' . $_GET['article_id'] . '" />
+            <input type="number" class="short" name="article_id" id="article_id" value="' . $articleId . '" />
         </p>
 
         <p>
@@ -166,14 +171,14 @@ return function (
 
         </p>
             <label for="stock_limit">Limiter &agrave; :</label>
-            <input type="number" class="mini" name="stock_limit" id="stock_limit" value="' . ($_GET['stock_limit'] ?? null) . '" /> exemplaires
+            <input type="number" class="mini" name="stock_limit" id="stock_limit" value="' . $stockLimit . '" /> exemplaires
         </p>
 
         <div class="form-group">
             <div class="col-sm-offset-2 col-sm-10">
                 <div class="checkbox">
                     <label>
-                        <input type="checkbox" name="promo" value=1' . ($request->query->get('promo', false) == 1 ? ' checked' : null) . '> En promotion
+                        <input type="checkbox" name="promo" value=1' . ($queryParams->getBoolean('promo') ? ' checked' : null) . '> En promotion
                     </label>
                 </div>
             </div>
@@ -183,7 +188,7 @@ return function (
             <div class="col-sm-offset-2 col-sm-10">
                 <div class="checkbox">
                     <label>
-                        <input type="checkbox" name="depot" value=1' . ($request->query->get('depot', false) == 1 ? ' checked' : null) . '> En dépôt
+                        <input type="checkbox" name="depot" value=1' . ($queryParams->getBoolean('depot') ? ' checked' : null) . '> En dépôt
                     </label>
                 </div>
             </div>
@@ -193,7 +198,7 @@ return function (
             <div class="col-sm-offset-2 col-sm-10">
                 <div class="checkbox">
                     <label>
-                        <input type="checkbox" name="weightless" value=1' . ($request->query->get('weightless', false) == 1 ? ' checked' : null) . '> Sans poids
+                        <input type="checkbox" name="weightless" value=1' . ($queryParams->getBoolean('weightless') ? ' checked' : null) . '> Sans poids
                     </label>
                 </div>
             </div>
@@ -206,72 +211,75 @@ return function (
 ';
 
     $req = null;
-    if (isset($_GET['stock_created'])) {
-        $req .= " AND `stock_created` LIKE '" . $_GET['stock_created'] . "%' ";
+    $params = [];
+    if ($stockCreated !== null) {
+        $req .= " AND `stock_created` LIKE :stock_created ";
+        $params['stock_created'] = $stockCreated . '%';
     }
-    if (isset($_GET['stock_invoice'])) {
-        $req .= " AND `stock_invoice` LIKE '%" . addslashes($_GET['stock_invoice']) . "%' ";
+    if ($stockInvoice !== null) {
+        $req .= " AND `stock_invoice` LIKE :stock_invoice ";
+        $params['stock_invoice'] = '%' . $stockInvoice . '%';
     }
-    if (isset($_GET['stock_stockage'])) {
-        $req .= " AND `stock_stockage` LIKE '%" . addslashes($_GET['stock_stockage']) . "%' ";
+    if ($stockStockage !== null) {
+        $req .= " AND `stock_stockage` LIKE :stock_stockage ";
+        $params['stock_stockage'] = '%' . $stockStockage . '%';
     }
-    if (isset($_GET['collection_id'])) {
-        $req .= " AND `collection_id` = '" . $_GET['collection_id'] . "' ";
+    if ($collectionId !== null) {
+        $req .= " AND `collection_id` = :collection_id ";
+        $params['collection_id'] = $collectionId;
     }
-    if (isset($_GET['publisher_id'])) {
-        $req .= " AND `articles`.`publisher_id` = '" . $_GET['publisher_id'] . "' ";
+    if ($publisherId !== null) {
+        $req .= " AND `articles`.`publisher_id` = :publisher_id ";
+        $params['publisher_id'] = $publisherId;
     }
-    if (isset($_GET['article_id'])) {
-        $req .= " AND `article_id` = '" . $_GET['article_id'] . "' ";
+    if ($articleId !== null) {
+        $req .= " AND `article_id` = :article_id ";
+        $params['article_id'] = $articleId;
     }
-    if (isset($_GET['availability'])) {
-        if ($_GET['availability'] == 'stock') {
+    if ($availability !== null) {
+        if ($availability == 'stock') {
             $req .= ' AND `stock_selling_date` IS NULL AND `stock_cart_date` IS NULL AND `stock_return_date` IS NULL AND `stock_lost_date` IS NULL';
-        } elseif ($_GET['availability'] == 'panier') {
+        } elseif ($availability == 'panier') {
             $req .= ' AND `stock_cart_date` IS NOT NULL ';
-        } elseif ($_GET['availability'] == 'ventes') {
+        } elseif ($availability == 'ventes') {
             $req .= ' AND `stock_selling_date` IS NOT NULL ';
-        } elseif ($_GET['availability'] == 'retours') {
+        } elseif ($availability == 'retours') {
             $req .= ' AND `stock_return_date` IS NOT NULL ';
-        } elseif ($_GET['availability'] == 'perdus') {
+        } elseif ($availability == 'perdus') {
             $req .= ' AND `stock_lost_date` IS NOT NULL ';
         }
     }
 
-    if ($request->query->get('promo', false)) {
+    if ($queryParams->getBoolean('promo')) {
         $req .= ' AND `stock_selling_price_saved` IS NOT NULL ';
     }
 
-    if ($request->query->get('depot', false)) {
+    if ($queryParams->getBoolean('depot')) {
         $req .= ' AND `stock_depot` = 1 ';
     }
 
-    if ($request->query->get('weightless', false)) {
+    if ($queryParams->getBoolean('weightless')) {
         $req .= ' AND `stock_weight` = 0 ';
     }
 
-    $type_id = $request->query->get('type_id', 0);
-    if ($type_id) {
-        $req .= " AND `type_id` = '" . $type_id . "' ";
+    if ($typeId) {
+        $req .= " AND `type_id` = :type_id ";
+        $params['type_id'] = $typeId;
     }
 
-    if (isset($_GET['stock_condition'])) {
-        if ($_GET['stock_condition'] == 'new') {
+    if ($stockCondition !== null) {
+        if ($stockCondition == 'new') {
             $req .= " AND `stock_condition` LIKE '%Neuf%'";
-        } elseif ($_GET['stock_condition'] == 'used') {
+        } elseif ($stockCondition == 'used') {
             $req .= " AND `stock_condition` NOT LIKE '%Neuf%'";
         }
     }
 
-    if (isset($_GET['stock_without_invoice']) && $_GET['stock_without_invoice']) {
+    if ($queryParams->getBoolean('stock_without_invoice')) {
         $req .= " AND `stock_invoice` = ''";
     }
 
-    if (!empty($_GET['stock_limit'])) {
-        $limit = 'LIMIT ' . $_GET['stock_limit'];
-    } else {
-        $limit = null;
-    }
+    $limit = $stockLimit > 0 ? 'LIMIT ' . $stockLimit : null;
 
     if ($req) {
         $req = 'WHERE `stock_id` IS NOT NULL ' . $req;
@@ -291,12 +299,8 @@ return function (
         ' . $limit . '
     ';
 
-    $sql = EntityManager::prepareAndExecute($sql_query);
+    $sql = EntityManager::prepareAndExecute($sql_query, $params);
     $num = $sql->rowCount();
-
-    if (isset($_GET['article_id'])) {
-        $content .= '';
-    }
 
     $content .= '<h3>' . $num . ' exemplaire' . s($num) . '</h3>';
 
@@ -319,10 +323,10 @@ return function (
             $line .= '
             <tr class="article">
                 <td colspan="7">
-                    <p class="floatR"><a href="/pages/adm_stock?add=' . $_GET['article_id'] . '" class="btn btn-success">Ajouter un exemplaire</a></p>
+                    <p class="floatR"><a href="/pages/adm_stock?add=' . $articleId . '" class="btn btn-success">Ajouter un exemplaire</a></p>
                     <h4>
-                        <a href="/a/' . $x['article_url'] . '">' . $x['article_title'] . '</a> de ' . $x['article_authors'] . '<br />
-                        (' . $x['article_collection'] . numero($x['article_number']) . ')
+                        <a href="/a/' . htmlspecialchars($x['article_url'] ?? '', double_encode: false) . '">' . htmlspecialchars($x['article_title'] ?? '', double_encode: false) . '</a> de ' . htmlspecialchars($x['article_authors'] ?? '', double_encode: false) . '<br />
+                        (' . htmlspecialchars($x['article_collection'] ?? '', double_encode: false) . numero($x['article_number']) . ')
                     </h4>
                     <p id="stocks_' . $x['article_id'] . '" class="hidden"></p> </td>
             </tr>
@@ -385,9 +389,11 @@ return function (
                 ++$stocks;
             }
 
-            if (empty($x['stock_invoice'])) {
-                $x['stock_invoice'] = '<em>N/A</em>';
-            }
+            $invoiceUrlParameter = urlencode($x['stock_invoice'] ?? '');
+            $invoice = empty($x['stock_invoice'])
+                ? '<em>N/A</em>'
+                : htmlspecialchars($x['stock_invoice'], double_encode: false);
+            $condition = htmlspecialchars($x['stock_condition'] ?? '', double_encode: false);
 
             $line .= '
                 <tr id="stock_' . $x['stock_id'] . '">
@@ -425,9 +431,9 @@ return function (
 
             $line .= '
                 <td>
-                    <span id="span-stock_condition-' . $x['stock_id'] . '" class="cell pointer">' . $x['stock_condition'] . '</span>
+                    <span id="span-stock_condition-' . $x['stock_id'] . '" class="cell pointer">' . $condition . '</span>
                     <form id="form-stock_condition-' . $x['stock_id'] . '" data-stock_id="' . $x['stock_id'] . '" data-field="stock_condition" data-article_id="' . $x['article_id'] . '" class="update" style="display: none;">
-                        <input id="input-stock_condition-' . $x['stock_id'] . '" class="field nano" value="' . $x['stock_condition'] . '" />
+                        <input id="input-stock_condition-' . $x['stock_id'] . '" class="field nano" value="' . $condition . '" />
                     </form>
                 </td>
                 <td class="right">
@@ -439,7 +445,7 @@ return function (
                 <td class="right">
 
                     <span class="float-left">
-                        <i class="fa fa-map-marker"></i> ' . $stock->get('stockage') . '
+                        <i class="fa fa-map-marker"></i> ' . htmlspecialchars($stock->get('stockage') ?? '', double_encode: false) . '
                     </span>
 
                     <span id="span-stock_purchase_price-' . $x['stock_id'] . '" class="cell pointer">' . currency($x['stock_purchase_price'] / 100) . '</span>
@@ -454,10 +460,10 @@ return function (
                         <label for="stock_depot_' . $stock->get('id') . '" class="after">Dépôt</label>
                     </span>
 
-                    <span id="span-stock_invoice-' . $x['stock_id'] . '" class="cell pointer">' . $x['stock_invoice'] . '</span>
+                    <span id="span-stock_invoice-' . $x['stock_id'] . '" class="cell pointer">' . $invoice . '</span>
                     <form id="form-stock_invoice-' . $x['stock_id'] . '" data-stock_id="' . $x['stock_id'] . '" data-field="stock_invoice" data-article_id="' . $x['article_id'] . '" class="update" style="display: none;">
-                        <input id="input-stock_invoice-' . $x['stock_id'] . '" class="field short" value="' . $x['stock_invoice'] . '" />
-                    </form>&nbsp;<a href="/pages/adm_stocks?stock_invoice=' . $x['stock_invoice'] . '" title="Voir les autres exemplaires correspondant &agrave; cette facture.">&raquo;</a>
+                        <input id="input-stock_invoice-' . $x['stock_id'] . '" class="field short" value="' . $invoice . '" />
+                    </form>&nbsp;<a href="/pages/adm_stocks?stock_invoice=' . $invoiceUrlParameter . '" title="Voir les autres exemplaires correspondant &agrave; cette facture.">&raquo;</a>
                 </td>
                 <td class="right">
                     <span id="span-stock_selling_price-' . $x['stock_id'] . '" class="cell pointer">' . currency($x['stock_selling_price'] / 100) . '</span>

@@ -23,6 +23,7 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
@@ -59,7 +60,43 @@ class ListmonkMailingListTest extends TestCase
         $mailingList->addContact("jean@example.org", true);
     }
 
-    private function _createMailingListWithResponses(array $responses): ListmonkMailingList
+    public function testLookupQuotesApostrophesInTheSqlExpression()
+    {
+        // given
+        $requests = [];
+        $mailingList = $this->_createMailingListWithResponses(
+            [new Response(200, [], json_encode(["data" => ["results" => []]]))],
+            $requests,
+        );
+
+        // when
+        $mailingList->hasContact("x'or'1'='1@example.org");
+
+        // then
+        parse_str($requests[0]["request"]->getUri()->getQuery(), $query);
+        $this->assertEquals("subscribers.email = 'x''or''1''=''1@example.org'", $query["query"]);
+    }
+
+    public function testRemoveContactRejectsAnInvalidAddressWithoutQueryingListmonk()
+    {
+        // given
+        $requests = [];
+        $mailingList = $this->_createMailingListWithResponses([], $requests);
+        $exception = null;
+
+        // when
+        try {
+            $mailingList->removeContact("' OR subscribers.email LIKE '%");
+        } catch (InvalidEmailAddressException $caughtException) {
+            $exception = $caughtException;
+        }
+
+        // then
+        $this->assertNotNull($exception);
+        $this->assertEmpty($requests);
+    }
+
+    private function _createMailingListWithResponses(array $responses, array &$requests = []): ListmonkMailingList
     {
         $config = $this->createMock(Config::class);
         $config->method("get")->willReturnMap([
@@ -69,6 +106,7 @@ class ListmonkMailingListTest extends TestCase
             ["mailing.list_id", "3"],
         ]);
         $handlerStack = HandlerStack::create(new MockHandler($responses));
+        $handlerStack->push(Middleware::history($requests));
         $client = new Client(["handler" => $handlerStack, "base_uri" => "http://127.0.0.1:1/"]);
 
         return new ListmonkMailingList($config, $client);
