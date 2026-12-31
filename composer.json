@@ -78,7 +78,7 @@
     "propel/propel": "^2.0.1",
     "ircmaxell/random-lib": "^1.2",
     "symfony/filesystem": "^6.0",
-    "league/csv": "^9.7",
+    "league/csv": "^9.27",
     "ext-dom": "*",
     "ext-libxml": "*",
     "ext-mbstring": "*",

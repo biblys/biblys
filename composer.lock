@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2156e0a64e22b94f7c7efcee1c246b3c",
+    "content-hash": "bd5a5c07d845a9433320c40234b1bbe7",
     "packages": [
         {
             "name": "apimatic/core",
@@ -2330,7 +2330,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-22T13:51:45+00:00"
+            "time": "2026-11-22T13:51:45+00:00",
+            "published-time": "2026-11-22T13:59:35+00:00"
         },
         {
             "name": "league/flysystem",
