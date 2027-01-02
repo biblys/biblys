@@ -25,7 +25,6 @@ site: 1
 #  cdn: false
 #  public_key: cus_abcd1234
 #  secret_key: abcd1234
-#  domains: paronymie.fr
 #  base_url: https://biblys.fr
 #  hot_news:
 #    message: Hello world!

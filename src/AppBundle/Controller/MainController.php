@@ -478,7 +478,6 @@ class MainController extends Controller
         }
 
         return $this->render("AppBundle:Main:adminCloud.html.twig", [
-            "domains" => $cloudConfig["domains"] ?? [],
             "subscription" => $subscription,
             "is_unavailable" => $isUnavailable,
         ], isPrivate: true);

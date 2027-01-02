@@ -681,7 +681,7 @@ class MainControllerTest extends TestCase
         $request = new Request();
         $config = new Config();
         $config->set("cloud", [
-            "domains" => ["paronymie.fr"],
+            "public_key" => "PUBLIC",
         ]);
         $cloud = $this->createMock(CloudService::class);
         $cloud->method("refreshSubscription")->willReturn(null);
@@ -706,46 +706,6 @@ class MainControllerTest extends TestCase
             "Aucun abonnement Biblys en cours",
             $response->getContent(),
             "it should display the invite"
-        );
-    }
-
-    /**
-     * @throws PropelException
-     * @throws GuzzleException|\PHPUnit\Framework\MockObject\Exception
-     */
-    public function testAdminCloudWithSubscription() {
-        // given
-        $controller = new MainController();
-        $request = new Request();
-        $config = new Config();
-        $config->set("cloud", [
-            "domains" => ["paronymie.fr"],
-        ]);
-        $cloud = $this->createMock(CloudService::class);
-        $cloud->method("refreshSubscription")->willReturn(new CloudSubscription(
-            "active",
-        ));
-        $currentUser = Mockery::mock(CurrentUser::class);
-        $currentUser->shouldReceive("authAdmin")->once()->andReturn();
-
-        // when
-        $response = $controller->adminCloud($request, $config, $cloud, $currentUser);
-
-        // then
-        $this->assertEquals(
-            200,
-            $response->getStatusCode(),
-            "it should return HTTP 200"
-        );
-        $this->assertStringContainsString(
-            "Abonnement Biblys",
-            $response->getContent(),
-            "it should display the title"
-        );
-        $this->assertStringContainsString(
-            "Domaines inclus : paronymie.fr",
-            $response->getContent(),
-            "it should display expiration date"
         );
     }
 

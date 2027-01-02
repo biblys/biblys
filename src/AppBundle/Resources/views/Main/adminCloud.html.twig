@@ -62,10 +62,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       </a>
     </p>
 
-    {% if domains %}
-      <p>Domaines inclus : {{ domains|join(", ") }}</p>
-    {% endif %}
-
     {% if next_payment %}
       <p class="lead">
         Prochain prélèvement : <strong>{{ _self.amount(next_payment.amount) }}</strong>
