@@ -27,27 +27,29 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\TransferException;
+use Psr\SimpleCache\CacheInterface;
 use Psr\SimpleCache\InvalidArgumentException;
 use function Sentry\captureException;
 
 class CloudService
 {
+    private const SUBSCRIPTION_CACHE_KEY = "cloud_subscription";
     private const TIMEOUT_IN_SECONDS = 5;
 
     private Config $config;
     private bool $subscriptionQueried = false;
     private ?CloudSubscription $subscription = null;
     private Client $httpClient;
-    private CacheService $cacheService;
+    private CacheInterface $cache;
 
     /**
      * @throws InvalidConfigurationException
      */
-    public function __construct(Config $config, Client $httpClient)
+    public function __construct(Config $config, Client $httpClient, ?CacheInterface $cache = null)
     {
         $this->config = $config;
         $this->httpClient = $httpClient;
-        $this->cacheService = new CacheService($config);
+        $this->cache = $cache ?? new CacheService($config);
     }
 
     /**
@@ -71,26 +73,36 @@ class CloudService
         if (!$this->subscriptionQueried) {
             $this->subscriptionQueried = true;
 
+            $cachedResponse = $this->cache->get(self::SUBSCRIPTION_CACHE_KEY);
+            if ($cachedResponse) {
+                $this->subscription = $this->_buildSubscription($cachedResponse);
+                return $this->subscription;
+            }
+
             try {
-                $subscriptionResponse = $this->cacheService->get("cloud_subscription");
-                if (!$subscriptionResponse) {
-                    $subscriptionResponse = $this->_query("/stripe/subscription");
-                    $this->cacheService->set("cloud_subscription", $subscriptionResponse);
-                }
-
-                if (isset($subscriptionResponse["id"])) {
-                    $this->subscription = CloudSubscription::fromResponse($subscriptionResponse);
-                }
-            } catch(ClientException $exception) {
-                if ($exception->getCode() !== 401) {
-                    throw $exception;
-                }
-
-                captureException(new InvalidConfigurationException("Biblys Cloud a refusé les identifiants du site."));
+                $this->refreshSubscription();
             } catch (UnreachableExternalServiceException) {
                 return null;
             }
         }
+
+        return $this->subscription;
+    }
+
+    /**
+     * Always queries Cloud, to display up-to-date details
+     *
+     * @throws GuzzleException
+     * @throws InvalidArgumentException
+     * @throws UnreachableExternalServiceException
+     */
+    public function refreshSubscription(): ?CloudSubscription
+    {
+        $response = $this->_query("/stripe/subscription");
+        $this->cache->set(self::SUBSCRIPTION_CACHE_KEY, $response);
+
+        $this->subscriptionQueried = true;
+        $this->subscription = $this->_buildSubscription($response);
 
         return $this->subscription;
     }
@@ -128,6 +140,10 @@ class CloudService
                 "timeout" => self::TIMEOUT_IN_SECONDS,
             ]);
         } catch (ClientException $exception) {
+            if ($exception->getCode() === 401) {
+                throw $this->_reportUnreachable("Biblys Cloud a refusé les identifiants du site.");
+            }
+
             throw $exception;
         } catch (TransferException $exception) {
             // The Guzzle exception is not attached: its stack trace contains the secret key
@@ -142,6 +158,15 @@ class CloudService
         }
 
         return $content;
+    }
+
+    private function _buildSubscription(array $response): ?CloudSubscription
+    {
+        if (!isset($response["id"])) {
+            return null;
+        }
+
+        return CloudSubscription::fromResponse($response);
     }
 
     private function _reportUnreachable(string $message): UnreachableExternalServiceException

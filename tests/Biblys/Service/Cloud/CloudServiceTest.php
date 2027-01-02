@@ -18,6 +18,7 @@
 
 namespace Biblys\Service\Cloud;
 
+use Biblys\Exception\UnreachableExternalServiceException;
 use Biblys\Service\Config;
 use Biblys\Test\SentrySpy;
 use Exception;
@@ -26,7 +27,10 @@ use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\ServerException;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use MatthiasMullie\Scrapbook\Adapters\MemoryStore;
+use MatthiasMullie\Scrapbook\Psr16\SimpleCache;
 use Mockery;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
@@ -245,5 +249,124 @@ class CloudServiceTest extends TestCase
         $this->assertNull($subscription);
         $reportedMessages = $sentry->getReportedExceptionMessages();
         $this->assertSame(["Biblys Cloud a renvoyé une réponse invalide."], $reportedMessages);
+    }
+
+    /** refreshSubscription */
+
+    /**
+     * @throws GuzzleException
+     * @throws Exception
+     */
+    public function testRefreshSubscriptionIgnoresCache(): void
+    {
+        // given
+        $config = new Config(["cloud" => ["public_key" => "PUBLIC", "secret_key" => "SECRET"]]);
+        $cache = new SimpleCache(new MemoryStore());
+        $cache->set("cloud_subscription", ["id" => "sub_1234", "status" => "active"]);
+        $response = new Response(200, [], json_encode(["id" => "sub_1234", "status" => "past_due"]));
+        $httpClient = Mockery::mock(Client::class);
+        $httpClient->shouldReceive("request")->andReturn($response);
+        $cloud = new CloudService($config, $httpClient, $cache);
+
+        // when
+        $subscription = $cloud->refreshSubscription();
+
+        // then
+        $this->assertFalse($subscription->isActive());
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws Exception
+     */
+    public function testRefreshSubscriptionUpdatesCache(): void
+    {
+        // given
+        $config = new Config(["cloud" => ["public_key" => "PUBLIC", "secret_key" => "SECRET"]]);
+        $cache = new SimpleCache(new MemoryStore());
+        $cache->set("cloud_subscription", ["id" => "sub_1234", "status" => "active"]);
+        $response = new Response(200, [], json_encode(["id" => "sub_1234", "status" => "past_due"]));
+        $httpClient = $this->createMock(Client::class);
+        $httpClient->expects($this->once())->method("request")->willReturn($response);
+        $cloud = new CloudService($config, $httpClient, $cache);
+        $cloud->refreshSubscription();
+        $nextRequestCloud = new CloudService($config, $httpClient, $cache);
+
+        // when
+        $subscription = $nextRequestCloud->getSubscription();
+
+        // then
+        $this->assertFalse($subscription->isActive());
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws Exception
+     */
+    public function testRefreshSubscriptionWithoutSubscription(): void
+    {
+        // given
+        $config = new Config(["cloud" => ["public_key" => "PUBLIC", "secret_key" => "SECRET"]]);
+        $httpClient = Mockery::mock(Client::class);
+        $httpClient->shouldReceive("request")->andReturn(new Response(200, [], "{}"));
+        $cloud = new CloudService($config, $httpClient);
+
+        // when
+        $subscription = $cloud->refreshSubscription();
+
+        // then
+        $this->assertNull($subscription);
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws Exception
+     */
+    public function testRefreshSubscriptionKeepsCacheWhenCloudIsUnreachable(): void
+    {
+        // given
+        $config = new Config(["cloud" => ["public_key" => "PUBLIC", "secret_key" => "SECRET"]]);
+        $cachedResponse = ["id" => "sub_1234", "status" => "active"];
+        $cache = new SimpleCache(new MemoryStore());
+        $cache->set("cloud_subscription", $cachedResponse);
+        $request = new Request("GET", "https://cloud.biblys.fr");
+        $exception = new ConnectException("Connection refused", $request);
+        $httpClient = Mockery::mock(Client::class);
+        $httpClient->shouldReceive("request")->andThrow($exception);
+        $cloud = new CloudService($config, $httpClient, $cache);
+
+        // when
+        $thrownException = null;
+        try {
+            $cloud->refreshSubscription();
+        } catch (UnreachableExternalServiceException $exception) {
+            $thrownException = $exception;
+        }
+
+        // then
+        $this->assertNotNull($thrownException);
+        $this->assertSame($cachedResponse, $cache->get("cloud_subscription"));
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws Exception
+     */
+    public function testRefreshSubscriptionThrowsWhenCredentialsAreRefused(): void
+    {
+        // given
+        $config = new Config(["cloud" => ["public_key" => "PUBLIC", "secret_key" => "WRONG"]]);
+        $request = new Request("GET", "https://cloud.biblys.fr");
+        $exception = new ClientException("Unauthorized", $request, new Response(401));
+        $httpClient = Mockery::mock(Client::class);
+        $httpClient->shouldReceive("request")->andThrow($exception);
+        $cloud = new CloudService($config, $httpClient);
+
+        // then
+        $this->expectException(UnreachableExternalServiceException::class);
+        $this->expectExceptionMessage("Biblys Cloud a refusé les identifiants du site.");
+
+        // when
+        $cloud->refreshSubscription();
     }
 }
