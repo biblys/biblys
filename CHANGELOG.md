@@ -2,6 +2,11 @@
 
 ## 3.21.0 (DEV)
 
+### Améliorations
+
+- La page Abonnement affiche le montant du prochain prélèvement, le détail des
+  options et le calcul du tarif.
+
 ### Corrections
 
 - L'administration reste accessible quand le service d'abonnement Biblys est

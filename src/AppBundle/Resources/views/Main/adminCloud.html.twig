@@ -20,28 +20,94 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   Abonnement Biblys
 {% endblock %}
 
+{% macro amount(cents) %}
+  {{- cents|price('EUR')|raw -}}
+{% endmacro %}
+
+{% macro recurring_amount(cents, interval) %}
+  {{- _self.amount(cents) }} / {{ interval == 'year' ? 'an' : 'mois' -}}
+{% endmacro %}
+
+{% macro long_date(date) %}
+  {%- set formatted_date = date|date('j f Y') -%}
+  {{- formatted_date starts with '1 ' ? '1er ' ~ formatted_date|slice(2) : formatted_date -}}
+{% endmacro %}
+
 {% block main %}
   <h1>
     <span class="fa fa-leaf"></span>
     Abonnement Biblys
   </h1>
 
-  {% if subscription %}
+  {% if is_unavailable %}
+    <p class="alert alert-warning">
+      Les informations sur votre abonnement sont momentanément indisponibles. Réessayez dans quelques minutes.
+    </p>
+  {% elseif subscription %}
+    {% set next_payment = subscription.nextPayment %}
+    {% set calculation = subscription.calculation %}
+
+    {% if not subscription.isActive %}
+      <p class="alert alert-danger">
+        <span class="fa fa-exclamation-triangle"></span>
+        <strong>Votre abonnement a expiré.</strong>
+        Pour le réactiver, vérifiez votre moyen de paiement.
+      </p>
+    {% endif %}
+
+    <p>
+      <a href="{{ path('main_admin_cloud_portal', { return_url: app.currentUrl.absoluteUrl }) }}" class="btn btn-primary">
+        <span class="fa fa-gears"></span>&nbsp;
+        Gérer mon abonnement
+      </a>
+    </p>
+
     {% if domains %}
       <p>Domaines inclus : {{ domains|join(", ") }}</p>
     {% endif %}
 
-    {% if not subscription.isActive %}
-      <p>Votre abonnement a expiré.</p>
+    {% if next_payment %}
+      <p class="lead">
+        Prochain prélèvement : <strong>{{ _self.amount(next_payment.amount) }}</strong>
+        le {{ _self.long_date(next_payment.date) }}
+      </p>
     {% endif %}
 
-    <a href="{{ path('main_admin_cloud_portal', { return_url: app.currentUrl.absoluteUrl }) }}" class="btn btn-primary">
-      <span class="fa fa-gears"></span>&nbsp;
-      Gérer mon abonnement
-    </a>
+    {% if subscription.items %}
+      <table class="table">
+        <tbody>
+          {% for item in subscription.items %}
+            <tr>
+              <td>{{ item.name }}</td>
+              <td class="text-right">{{ _self.recurring_amount(item.amount, item.interval) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th>Total</th>
+            <th class="text-right">
+              {{ _self.recurring_amount(subscription.totalAmount, subscription.items[0].interval) }}
+            </th>
+          </tr>
+        </tfoot>
+      </table>
+    {% endif %}
+
+    {% if calculation %}
+      <h2 class="mt-5">Comment est calculé votre abonnement ?</h2>
+      <p>
+        En {{ calculation.salesYear }}, vos ventes en ligne ont atteint
+        <strong>{{ (calculation.sales * 100)|price('EUR', 0)|raw }}</strong> (hors frais de port), ce qui correspond au
+        palier {{ calculation.bracket }} de <a href="https://biblys.org/tarifs/">la grille tarifaire</a>
+        {%- if calculation.appliedPrice != calculation.listPrice %}, à {{ _self.amount(calculation.listPrice) }} par mois{% endif %}.
+        À partir du {{ _self.long_date(calculation.effectiveDate) }}, votre abonnement est fixé à
+        <strong>{{ _self.amount(calculation.appliedPrice) }} par mois</strong>.
+        {{ calculation.note }}
+      </p>
+    {% endif %}
 
   {% else %}
     <p>Aucun abonnement Biblys en cours.</p>
   {% endif %}
 {% endblock %}
-

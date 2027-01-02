@@ -22,6 +22,7 @@ use ArticleManager;
 use Biblys\Admin\Entry;
 use Biblys\Exception\ContactPageException;
 use Biblys\Exception\InvalidEmailAddressException;
+use Biblys\Exception\UnreachableExternalServiceException;
 use Biblys\Legacy\LegacyCodeHelper;
 use Biblys\Service\Cloud\CloudService;
 use Biblys\Service\Config;
@@ -468,9 +469,18 @@ class MainController extends Controller
             throw new ResourceNotFoundException();
         }
 
+        $subscription = null;
+        $isUnavailable = false;
+        try {
+            $subscription = $cloud->refreshSubscription();
+        } catch (UnreachableExternalServiceException) {
+            $isUnavailable = true;
+        }
+
         return $this->render("AppBundle:Main:adminCloud.html.twig", [
             "domains" => $cloudConfig["domains"] ?? [],
-            "subscription" => $cloud->getSubscription(),
+            "subscription" => $subscription,
+            "is_unavailable" => $isUnavailable,
         ], isPrivate: true);
     }
 
@@ -482,12 +492,18 @@ class MainController extends Controller
         Request      $request,
         CloudService $cloud,
         CurrentUser  $currentUser,
+        UrlGenerator $urlGenerator,
     ): RedirectResponse
     {
         $currentUser->authAdmin();
 
         $returnUrl = $request->query->get("return_url");
-        $portalUrl = $cloud->getPortalUrl($returnUrl);
+        try {
+            $portalUrl = $cloud->getPortalUrl($returnUrl);
+        } catch (UnreachableExternalServiceException) {
+            $subscriptionUrl = $urlGenerator->generate("main_admin_cloud");
+            return new RedirectResponse($subscriptionUrl);
+        }
 
         return new RedirectResponse($portalUrl);
     }
