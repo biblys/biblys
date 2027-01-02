@@ -2719,16 +2719,16 @@
         },
         {
             "name": "matthiasmullie/scrapbook",
-            "version": "1.6.0",
+            "version": "1.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/matthiasmullie/scrapbook.git",
-                "reference": "756382cf5f8f69d72b7c68ed2503710e00e42d34"
+                "reference": "85cce6cdc9c57673527851faa39221ca5396c212"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/matthiasmullie/scrapbook/zipball/756382cf5f8f69d72b7c68ed2503710e00e42d34",
-                "reference": "756382cf5f8f69d72b7c68ed2503710e00e42d34",
+                "url": "https://api.github.com/repos/matthiasmullie/scrapbook/zipball/85cce6cdc9c57673527851faa39221ca5396c212",
+                "reference": "85cce6cdc9c57673527851faa39221ca5396c212",
                 "shasum": ""
             },
             "require": {
@@ -2814,7 +2814,7 @@
             ],
             "support": {
                 "issues": "https://github.com/matthiasmullie/scrapbook/issues",
-                "source": "https://github.com/matthiasmullie/scrapbook/tree/1.6.0"
+                "source": "https://github.com/matthiasmullie/scrapbook/tree/1.6.1"
             },
             "funding": [
                 {
@@ -2822,8 +2822,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-23T23:13:40+00:00",
-            "published-time": "2026-12-23T23:15:23+00:00"
+            "time": "2027-01-02T16:28:36+00:00",
+            "published-time": "2027-01-02T16:29:29+00:00"
         },
         {
             "name": "monolog/monolog",
