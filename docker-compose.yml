@@ -6,7 +6,7 @@ services:
     volumes:
       - './:/usr/src/:cached'
     ports:
-      - '8088:80'
+      - '127.0.0.1:8088:80'
   db:
     image: mariadb:13.1
     container_name: biblys-mysql
@@ -17,7 +17,7 @@ services:
       MYSQL_ALLOW_EMPTY_PASSWORD: yes
       MYSQL_DATABASE: biblys
     ports:
-      - '3306:3306'
+      - '127.0.0.1:3306:3306'
     volumes:
       - ./data/db:/var/lib/mysql
 
@@ -25,8 +25,8 @@ services:
     image: axllent/mailpit:latest
     container_name: biblys-mailpit
     ports:
-      - '8025:8025'
-      - '1025:1025'
+      - '127.0.0.1:8025:8025'
+      - '127.0.0.1:1025:1025'
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
