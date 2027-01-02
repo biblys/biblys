@@ -19,19 +19,23 @@
 namespace Biblys\Service\Cloud;
 
 use Biblys\Exception\InvalidConfigurationException;
+use Biblys\Exception\UnreachableExternalServiceException;
 use Biblys\Service\CacheService;
 use Biblys\Service\Config;
 use Exception;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\ServerException;
+use GuzzleHttp\Exception\TransferException;
 use Psr\SimpleCache\InvalidArgumentException;
+use function Sentry\captureException;
 
 class CloudService
 {
+    private const TIMEOUT_IN_SECONDS = 5;
+
     private Config $config;
-    private bool $subscriptionFetched = false;
+    private bool $subscriptionQueried = false;
     private ?CloudSubscription $subscription = null;
     private Client $httpClient;
     private CacheService $cacheService;
@@ -48,6 +52,7 @@ class CloudService
 
     /**
      * @throws GuzzleException
+     * @throws UnreachableExternalServiceException
      */
     public function getPortalUrl(string $returnUrl)
     {
@@ -63,7 +68,9 @@ class CloudService
      */
     public function getSubscription(): ?CloudSubscription
     {
-        if (!$this->subscriptionFetched) {
+        if (!$this->subscriptionQueried) {
+            $this->subscriptionQueried = true;
+
             try {
                 $subscriptionResponse = $this->cacheService->get("cloud_subscription");
                 if (!$subscriptionResponse) {
@@ -71,7 +78,6 @@ class CloudService
                     $this->cacheService->set("cloud_subscription", $subscriptionResponse);
                 }
 
-                $this->subscriptionFetched = true;
                 if (isset($subscriptionResponse["id"])) {
                     $this->subscription = new CloudSubscription(
                         status: $subscriptionResponse["status"],
@@ -81,8 +87,10 @@ class CloudService
                 if ($exception->getCode() !== 401) {
                     throw $exception;
                 }
-            } catch (ServerException) {
 
+                captureException(new InvalidConfigurationException("Biblys Cloud a refusé les identifiants du site."));
+            } catch (UnreachableExternalServiceException) {
+                return null;
             }
         }
 
@@ -101,6 +109,7 @@ class CloudService
 
     /**
      * @throws GuzzleException
+     * @throws UnreachableExternalServiceException
      * @throws Exception
      */
     private function _query(string $endpointUrl): array
@@ -112,14 +121,37 @@ class CloudService
         $baseUrl = $this->_getBaseUrl();
         $requestUrl = "$baseUrl/api$endpointUrl";
 
-        $response = $this->httpClient->request("GET", $requestUrl, [
-            "auth" => [
-                $this->config->get("cloud.public_key"),
-                $this->config->get("cloud.secret_key"),
-            ],
-        ]);
+        try {
+            $response = $this->httpClient->request("GET", $requestUrl, [
+                "auth" => [
+                    $this->config->get("cloud.public_key"),
+                    $this->config->get("cloud.secret_key"),
+                ],
+                "timeout" => self::TIMEOUT_IN_SECONDS,
+            ]);
+        } catch (ClientException $exception) {
+            throw $exception;
+        } catch (TransferException $exception) {
+            // The Guzzle exception is not attached: its stack trace contains the secret key
+            $reason = $exception->getMessage();
+            throw $this->_reportUnreachable("Biblys Cloud est injoignable : $reason");
+        }
+
         $body = $response->getBody();
-        return json_decode($body, true);
+        $content = json_decode($body, true);
+        if (!is_array($content)) {
+            throw $this->_reportUnreachable("Biblys Cloud a renvoyé une réponse invalide.");
+        }
+
+        return $content;
+    }
+
+    private function _reportUnreachable(string $message): UnreachableExternalServiceException
+    {
+        $exception = new UnreachableExternalServiceException($message);
+        captureException($exception);
+
+        return $exception;
     }
 
     private function _getBaseUrl(): string

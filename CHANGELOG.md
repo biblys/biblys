@@ -2,6 +2,11 @@
 
 ## 3.21.0 (DEV)
 
+### Corrections
+
+- L'administration reste accessible quand le service d'abonnement Biblys est
+  injoignable.
+
 ## 3.20.0 (1er janvier 2027)
 
 ### Améliorations
