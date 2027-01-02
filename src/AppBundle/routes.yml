@@ -41,12 +41,12 @@ main_admin_notifications:
 
 main_admin_cloud:
   path: /admin/cloud
-  controller: AppBundle\Controller\MainController::adminCloud
+  controller: AppBundle\Controller\CloudController::subscriptionAction
 
 main_admin_cloud_portal:
   methods: GET
   path: /admin/cloud/portal
-  controller: AppBundle\Controller\MainController::adminCloudPortal
+  controller: AppBundle\Controller\CloudController::portalAction
 
 main_admin_mark_cloud_news_as_read:
   methods: POST

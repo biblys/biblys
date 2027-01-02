@@ -22,7 +22,6 @@ use ArticleManager;
 use Biblys\Admin\Entry;
 use Biblys\Exception\ContactPageException;
 use Biblys\Exception\InvalidEmailAddressException;
-use Biblys\Exception\UnreachableExternalServiceException;
 use Biblys\Legacy\LegacyCodeHelper;
 use Biblys\Service\Cloud\CloudService;
 use Biblys\Service\Config;
@@ -448,63 +447,6 @@ class MainController extends Controller
         }
 
         return new JsonResponse($notifications);
-    }
-
-    /**
-     * @throws PropelException
-     * @throws Exception
-     * @throws GuzzleException
-     */
-    public function adminCloud(
-        Request      $request,
-        Config       $config,
-        CloudService $cloud,
-        CurrentUser  $currentUser,
-    ): Response
-    {
-        $currentUser->authAdmin();
-
-        $cloudConfig = $config->get("cloud");
-        if (!$cloudConfig) {
-            throw new ResourceNotFoundException();
-        }
-
-        $subscription = null;
-        $isUnavailable = false;
-        try {
-            $subscription = $cloud->refreshSubscription();
-        } catch (UnreachableExternalServiceException) {
-            $isUnavailable = true;
-        }
-
-        return $this->render("AppBundle:Main:adminCloud.html.twig", [
-            "subscription" => $subscription,
-            "is_unavailable" => $isUnavailable,
-        ], isPrivate: true);
-    }
-
-    /**
-     * @throws GuzzleException
-     * @throws Exception
-     */
-    public function adminCloudPortal(
-        Request      $request,
-        CloudService $cloud,
-        CurrentUser  $currentUser,
-        UrlGenerator $urlGenerator,
-    ): RedirectResponse
-    {
-        $currentUser->authAdmin();
-
-        $returnUrl = $request->query->get("return_url");
-        try {
-            $portalUrl = $cloud->getPortalUrl($returnUrl);
-        } catch (UnreachableExternalServiceException) {
-            $subscriptionUrl = $urlGenerator->generate("main_admin_cloud");
-            return new RedirectResponse($subscriptionUrl);
-        }
-
-        return new RedirectResponse($portalUrl);
     }
 
     /**
