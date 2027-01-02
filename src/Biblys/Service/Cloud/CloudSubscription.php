@@ -20,15 +20,61 @@ namespace Biblys\Service\Cloud;
 
 class CloudSubscription
 {
-    private string $status;
-
-    public function __construct(string $status)
+    /**
+     * @param CloudSubscriptionItem[] $items
+     */
+    public function __construct(
+        private readonly string                        $status,
+        private readonly ?CloudSubscriptionPayment     $nextPayment = null,
+        private readonly array                         $items = [],
+        private readonly ?CloudSubscriptionCalculation $calculation = null,
+    )
     {
-        $this->status = $status;
+    }
+
+    public static function fromResponse(array $response): self
+    {
+        $nextPayment = isset($response["nextPayment"])
+            ? CloudSubscriptionPayment::fromResponse($response["nextPayment"])
+            : null;
+        $items = array_map(
+            fn(array $item) => CloudSubscriptionItem::fromResponse($item),
+            $response["items"] ?? [],
+        );
+        $calculation = isset($response["calculation"])
+            ? CloudSubscriptionCalculation::fromResponse($response["calculation"])
+            : null;
+
+        return new self($response["status"], $nextPayment, $items, $calculation);
     }
 
     public function isActive(): bool
     {
         return $this->status === "active" || $this->status === "trialing";
+    }
+
+    public function getNextPayment(): ?CloudSubscriptionPayment
+    {
+        return $this->nextPayment;
+    }
+
+    /**
+     * @return CloudSubscriptionItem[]
+     */
+    public function getItems(): array
+    {
+        return $this->items;
+    }
+
+    public function getCalculation(): ?CloudSubscriptionCalculation
+    {
+        return $this->calculation;
+    }
+
+    public function getTotalAmount(): int
+    {
+        $amounts = array_map(fn(CloudSubscriptionItem $item) => $item->amount, $this->items);
+
+        return array_sum($amounts);
     }
 }

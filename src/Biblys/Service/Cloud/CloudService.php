@@ -79,9 +79,7 @@ class CloudService
                 }
 
                 if (isset($subscriptionResponse["id"])) {
-                    $this->subscription = new CloudSubscription(
-                        status: $subscriptionResponse["status"],
-                    );
+                    $this->subscription = CloudSubscription::fromResponse($subscriptionResponse);
                 }
             } catch(ClientException $exception) {
                 if ($exception->getCode() !== 401) {

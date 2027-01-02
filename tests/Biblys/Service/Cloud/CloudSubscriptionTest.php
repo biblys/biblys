@@ -58,4 +58,105 @@ class CloudSubscriptionTest extends TestCase
         // then
         $this->assertFalse($isActive);
     }
+
+    public function testFromResponse()
+    {
+        // given
+        $response = [
+            "id" => "sub_1234",
+            "status" => "active",
+            "nextPayment" => ["amount" => 4000, "date" => "2027-02-01"],
+            "items" => [
+                ["name" => "Abonnement Biblys", "amount" => 3500, "interval" => "month"],
+                ["name" => "Option Axys", "amount" => 500, "interval" => "month"],
+            ],
+            "calculation" => [
+                "effectiveDate" => "2027-02-01",
+                "salesYear" => 2026,
+                "sales" => 30000,
+                "bracket" => 3,
+                "listPrice" => 5000,
+                "appliedPrice" => 3500,
+                "note" => "Tarif réduit",
+            ],
+        ];
+
+        // when
+        $subscription = CloudSubscription::fromResponse($response);
+
+        // then
+        $expectedSubscription = new CloudSubscription(
+            status: "active",
+            nextPayment: new CloudSubscriptionPayment(amount: 4000, date: "2027-02-01"),
+            items: [
+                new CloudSubscriptionItem(name: "Abonnement Biblys", amount: 3500, interval: "month"),
+                new CloudSubscriptionItem(name: "Option Axys", amount: 500, interval: "month"),
+            ],
+            calculation: new CloudSubscriptionCalculation(
+                effectiveDate: "2027-02-01",
+                salesYear: 2026,
+                sales: 30000,
+                bracket: 3,
+                listPrice: 5000,
+                appliedPrice: 3500,
+                note: "Tarif réduit",
+            ),
+        );
+        $this->assertEquals($expectedSubscription, $subscription);
+    }
+
+    public function testFromResponseWithStatusOnly()
+    {
+        // given
+        $response = ["id" => "sub_1234", "status" => "active"];
+
+        // when
+        $subscription = CloudSubscription::fromResponse($response);
+
+        // then
+        $this->assertTrue($subscription->isActive());
+        $this->assertNull($subscription->getNextPayment());
+        $this->assertSame([], $subscription->getItems());
+        $this->assertNull($subscription->getCalculation());
+    }
+
+    public function testFromResponseWithoutNote()
+    {
+        // given
+        $response = [
+            "id" => "sub_1234",
+            "status" => "active",
+            "calculation" => [
+                "effectiveDate" => "2027-02-01",
+                "salesYear" => 2026,
+                "sales" => 3000,
+                "bracket" => 1,
+                "listPrice" => 2000,
+                "appliedPrice" => 2000,
+            ],
+        ];
+
+        // when
+        $subscription = CloudSubscription::fromResponse($response);
+
+        // then
+        $calculation = $subscription->getCalculation();
+        $this->assertNull($calculation->note);
+    }
+
+    public function testGetTotalAmount()
+    {
+        // given
+        $subscription = new CloudSubscription(status: "active", items: [
+            new CloudSubscriptionItem(name: "Abonnement Biblys", amount: 3500, interval: "month"),
+            new CloudSubscriptionItem(name: "Option hébergement", amount: 2000, interval: "month"),
+            new CloudSubscriptionItem(name: "Option Axys", amount: 500, interval: "month"),
+        ]);
+
+        // when
+        $totalAmount = $subscription->getTotalAmount();
+
+        // then
+        $this->assertSame(6000, $totalAmount);
+    }
 }

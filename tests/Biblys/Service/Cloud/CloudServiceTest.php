@@ -87,6 +87,7 @@ class CloudServiceTest extends TestCase
         $body->shouldReceive("__toString")->andReturn(json_encode([
             "id" => 1,
             "status" => "active",
+            "nextPayment" => ["amount" => 3500, "date" => "2027-02-01"],
         ]));
         $response = Mockery::mock(ResponseInterface::class);
         $response->shouldReceive("getBody")
@@ -105,7 +106,10 @@ class CloudServiceTest extends TestCase
 
         // then
         $this->assertEquals(
-            new CloudSubscription(status: "active"),
+            new CloudSubscription(
+                status: "active",
+                nextPayment: new CloudSubscriptionPayment(amount: 3500, date: "2027-02-01"),
+            ),
             $subscription
         );
     }
